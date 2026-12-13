@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <a href="#contact" className="hidden rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white shadow-lg shadow-brand-red/40 transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f] sm:block">
+            <a href="#contact" className="hidden rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f] sm:block">
               Start For Free
             </a>
             <a href="#login" className="rounded-full border-2 border-brand-onyx px-8 py-2.5 font-semibold">

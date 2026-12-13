@@ -46,7 +46,7 @@ export default function Home() {
           className="flex flex-col justify-center gap-6 rounded-3xl bg-brand-onyx p-8 sm:p-14 lg:rounded-r-none lg:[clip-path:var(--slant)]"
           style={{ "--slant": SLANT } as React.CSSProperties}
         >
-          <span className="flex w-fit items-center gap-2 rounded-full border border-brand-lime px-3 py-1 text-xs font-semibold">
+          <span className="flex w-fit items-center gap-2 rounded-full border border-brand-lime px-4 py-1.5 text-sm font-semibold">
             <span className="size-2 rounded-full bg-brand-lime" />
             For travel agencies that want to close more bookings...
           </span>
@@ -64,7 +64,7 @@ export default function Home() {
             competitor even replies.
           </p>
           <div className="flex flex-wrap items-center gap-8">
-            <a href="#contact" className="rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white shadow-lg shadow-brand-red/40 transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
+            <a href="#contact" className="rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
               Start For Free
             </a>
             <a href="#features" className="font-semibold">
@@ -74,7 +74,7 @@ export default function Home() {
           <ul className="flex flex-col gap-2 pl-10">
             {checks.map((c) => (
               <li key={c} className="flex items-center gap-3">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand-lime text-xs text-brand-lime">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-xs font-bold text-brand-onyx">
                   ✓
                 </span>
                 {c}
