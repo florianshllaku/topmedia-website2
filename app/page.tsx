@@ -21,7 +21,7 @@ const labels = [
   { text: "Travel Dates", box: [8, 670, 344, 35], labelY: 52.7, side: "left" },
   { text: "Real Hotel Photos", box: [368, 512, 369, 400], labelY: 54, side: "right" },
   { text: "What is Included", box: [8, 733, 347, 85], labelY: 65, side: "left" },
-  { text: "Offer Price", box: [92, 852, 153, 153], at: [215, 885], labelY: 80, side: "right" }, // lime area above the €
+  { text: "Offer Price", box: [92, 852, 153, 153], at: [215, 885], labelY: 80, side: "right" },
 ].map((l) => {
   const [bx, by, bw, bh] = l.box;
   const [px, py] = l.at ?? [bx + bw / 2, by + bh / 2];
@@ -35,18 +35,58 @@ const GAP = 4;
 // tan(2°) ≈ 0.0349 × the hero height (100svh - 8rem); shortcut: if the hero grows taller than the screen, the angle gets slightly steeper.
 const SLANT = "polygon(0 0, 100% 0, calc(100% - (100svh - 8rem) * 0.0349) 100%, 0 100%)";
 
+// Phones: the card keeps its 3/4 width, so labels sit level with their dot, starting in the side margin and overlapping the card edge.
+function Callouts({ phone = false, className }: { phone?: boolean; className: string }) {
+  const items = labels.map((l) => ({ ...l, labelY: phone ? l.y : l.labelY }));
+  const edge = phone ? -16 : 100 + GAP;
+  return (
+    <div aria-hidden className={className}>
+      <svg className="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {items.map((l) => (
+          <line
+            key={l.text}
+            x1={l.x}
+            y1={l.y}
+            x2={l.side === "left" ? -GAP : 100 + GAP}
+            className={phone ? "hidden" : "stroke-brand-white"}
+            y2={l.labelY}
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      {items.map((l) => (
+        <div key={l.text}>
+          <span className={`absolute size-2 -translate-x-1/2 -translate-y-1/2 ${phone ? "hidden" : ""}`} style={{ left: `${l.x}%`, top: `${l.y}%` }}>
+            <span className="absolute inset-0 rounded-full bg-brand-white motion-safe:animate-ping" />
+            <span className="absolute inset-0 rounded-full bg-brand-white ring-2 ring-brand-blue" />
+          </span>
+          <span
+            className={`absolute flex w-max -translate-y-1/2 items-center whitespace-nowrap rounded-full border border-brand-white font-semibold text-brand-white ${
+              phone ? "bg-brand-blue px-1.5 py-0.5 text-[8px]" : "px-2.5 py-1 text-[11px]"
+            }`}
+            style={{ top: `${l.labelY}%`, [(l.side === "left") === phone ? "left" : "right"]: `${edge}%` }}
+          >
+            {l.text}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <main className="mx-auto w-full px-4 pb-10 lg:w-4/5 lg:px-0">
       {/* shortcut: 8rem ≈ header height (92px logo + padding) + bottom gap; update if the header size changes */}
-      <section className="relative isolate grid min-h-[calc(100svh-8rem)] text-brand-white lg:grid-cols-[3fr_2fr]">
+      <section className="relative isolate grid lg:min-h-[calc(100svh-8rem)] text-brand-white lg:grid-cols-[3fr_2fr]">
         {/* Blue panel with a thin bezel behind the whole hero (the dark box covers its left part); from 1536px it reaches past the right-hand labels (they stick out ~8rem). */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-3xl border-2 border-brand-onyx bg-brand-blue min-[1536px]:-right-36" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-3xl border-2 border-brand-onyx bg-brand-onyx lg:bg-brand-blue 2xl:-right-36" />
         <div
-          className="flex flex-col justify-center gap-6 rounded-3xl bg-brand-onyx p-8 sm:p-14 lg:rounded-r-none lg:[clip-path:var(--slant)]"
+          className="flex flex-col justify-center gap-6 rounded-3xl bg-brand-onyx p-6 sm:p-14 lg:rounded-r-none lg:[clip-path:var(--slant)]"
           style={{ "--slant": SLANT } as React.CSSProperties}
         >
-          <span className="flex w-fit items-center gap-2 rounded-full border border-brand-lime px-4 py-1.5 text-sm font-semibold">
+          <span className="hidden w-fit items-center gap-2 rounded-full border border-brand-lime sm:flex px-4 py-1.5 text-xs font-semibold sm:text-sm">
             <span className="size-2 rounded-full bg-brand-lime" />
             For travel agencies that want to close more bookings...
           </span>
@@ -57,21 +97,21 @@ export default function Home() {
             <br />
             Which one are you?
           </h1>
-          <p className="max-w-2xl text-justify text-brand-white/80">
+          <p className="max-w-2xl text-brand-white/80 sm:text-justify">
             Most agencies tell. They type a hotel name, a price, and hit send. They have been doing it that way for
             years and they think that is enough. TopMedia makes you the agency that shows... with real hotel photos,
             live ratings, and an offer built for that one client... and showing is what closes bookings before the
             competitor even replies.
           </p>
-          <div className="flex flex-wrap items-center gap-8">
-            <a href="#contact" className="rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
+          <div className="flex items-center gap-x-4 sm:gap-x-8">
+            <a href="#contact" className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
               Start For Free
             </a>
-            <a href="#features" className="font-semibold">
+            <a href="#features" className="whitespace-nowrap text-sm font-semibold sm:text-base">
               Discover Features
             </a>
           </div>
-          <ul className="flex flex-col gap-2 pl-10">
+          <ul className="flex flex-col gap-2 sm:pl-10">
             {checks.map((c) => (
               <li key={c} className="flex items-center gap-3">
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-xs font-bold text-brand-onyx">
@@ -82,8 +122,8 @@ export default function Home() {
             ))}
           </ul>
         </div>
-        <div className="flex items-center justify-center py-8 lg:py-0 min-[1536px]:justify-end">
-          <div className="relative w-3/4 max-w-sm lg:w-[66%] lg:max-w-none min-[1536px]:w-[calc(100%-13.5rem)]">
+        <div className="flex items-center justify-center py-8 lg:py-0 2xl:justify-end">
+          <div className="relative w-3/4 max-w-sm sm:w-[42%] lg:w-[66%] lg:max-w-none 2xl:w-[calc(100%-13.5rem)]">
             <Image
               src="/images/offer-card-2.png"
               alt="A branded TopMedia hotel offer with photos, ratings and price"
@@ -93,33 +133,9 @@ export default function Home() {
               className="block h-auto w-full drop-shadow-[0_8px_24px_rgb(15_15_15/0.25)]"
               loading="eager"
             />
-            {/* Labels only from 1536px up (the card leaves 13.5rem on its left for them): narrower screens lack the side space, and right labels would cause sideways scrolling. */}
-            <div aria-hidden className="hidden min-[1536px]:block">
-              <svg className="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
-                {labels.map((l) => {
-                  const x2 = l.side === "left" ? -GAP : 100 + GAP;
-                  return (
-                    <g key={l.text} vectorEffect="non-scaling-stroke">
-                      <line x1={l.x} y1={l.y} x2={x2} y2={l.labelY} className="stroke-brand-white" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-                    </g>
-                  );
-                })}
-              </svg>
-              {labels.map((l) => (
-                <div key={l.text}>
-                  <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${l.x}%`, top: `${l.y}%` }}>
-                    <span className="absolute inset-0 rounded-full bg-brand-white motion-safe:animate-ping" />
-                    <span className="absolute inset-0 rounded-full bg-brand-white ring-2 ring-brand-blue" />
-                  </span>
-                  <span
-                    className="absolute flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-white px-2.5 py-1 text-[11px] font-semibold text-brand-white"
-                    style={l.side === "left" ? { top: `${l.labelY}%`, right: `${100 + GAP}%` } : { top: `${l.labelY}%`, left: `${100 + GAP}%` }}
-                  >
-                    {l.text}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {/* Phone labels overlap the card edge; tablets and 1536px+ get angled lines; hidden 1024-1535px, where the side space is too narrow. */}
+            <Callouts phone className="sm:hidden" />
+            <Callouts className="hidden sm:block lg:hidden 2xl:block" />
           </div>
         </div>
       </section>
