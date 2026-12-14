@@ -1,10 +1,27 @@
 import Image from "next/image";
+import { AnimatedFeatureCard } from "@/components/ui/feature-card-1";
 
-const checks = [
-  "Look more professional than every competitor instantly",
-  "Close bookings before the client even calls",
-  "Stand out in every client's Instagram DM",
-  "No designer needed, ever",
+
+const benefits = [
+  {"index":"001","title":"Look more professional than competitors on DMs","desc":"Your offer lands in the client's chat with real hotel photos, live ratings, and your logo front and center. It looks nothing like the plain-text message every other agency just sent. You stand out before they even read a word.","imageSrc":"/images/star-badge.png","imageWidth":1024,"imageHeight":1024,color:"blue" as const},
+  {"index":"002","title":"Close bookings before the client even calls","desc":"When your offer looks like it was built by a full design team, clients stop comparing prices. They reply. They ask how to pay. The visual does the selling before you say another word.","imageSrc":"/images/handshke.png","imageWidth":1024,"imageHeight":1024,color:"lime" as const},
+  {"index":"003","title":"One click. Five seconds. A fully branded offer","desc":"No Canva. No designer. No waiting. You type the hotel name, hit the button, and TopMedia builds the entire offer for you. Photos pulled, ratings in, description written, logo on. Done before the client finishes reading your first message.","imageSrc":"/images/thunderbolt.png","imageWidth":1024,"imageHeight":1024,color:"red" as const},
+  {"index":"004","title":"Personal for every client and branded to your agency","desc":"The client's name is on it. The description is written for their exact trip type. Your logo and colors are on every single one. When clients forward it to friends, those friends see your agency name before they even ask who sent it. Personal to them. Yours in every pixel.","imageSrc":"/images/fingerprint.png","imageWidth":1024,"imageHeight":1024,color:"blue" as const},
+];
+
+const steps = [
+  {
+    title: "Shoot us a message and let's talk",
+    desc: "No forms. No demo calls. No waiting. Just send us a message on WhatsApp, tell us about your agency, and we start the conversation right there. We will walk you through everything and get you set up from day one.",
+  },
+  {
+    title: "We build your brand inside TopMedia",
+    desc: "We set up your agency logo, colors, and offer template together. You tell us how you want it to look and we automate the whole design so every offer you send carries your brand automatically. You never touch a template again.",
+  },
+  {
+    title: "Send branded offers and close bookings",
+    desc: "Your setup is done. Type a hotel name, hit the button, and your offer is ready in 5 seconds. Personalized for the client. Branded to your agency. Ready to paste into WhatsApp or Instagram DM and win the booking.",
+  },
 ];
 
 // Each part of the offer is marked as a box in offer-card-2.png pixels: [left, top, width, height].
@@ -107,12 +124,14 @@ export default function Home() {
             <a href="#contact" className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
               Start For Free
             </a>
-            <a href="#features" className="whitespace-nowrap text-sm font-semibold sm:text-base">
-              Discover Features
+            {/* shortcut: no WhatsApp number yet, so this opens WhatsApp without a chat; put the number in as https://wa.me/383XXXXXXXX */}
+            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-sm font-semibold sm:text-base">
+              Write to Us on WhatsApp
             </a>
           </div>
           <ul className="flex flex-col gap-2 sm:pl-10">
-            {checks.map((c) => (
+            {/* Same wording as the benefit cards below */}
+            {benefits.map(({ title: c }) => (
               <li key={c} className="flex items-center gap-3">
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-xs font-bold text-brand-onyx">
                   ✓
@@ -138,6 +157,43 @@ export default function Home() {
             <Callouts className="hidden sm:block lg:hidden 2xl:block" />
           </div>
         </div>
+      </section>
+      <section id="features" className="mt-10 py-14 text-brand-onyx">
+        <h2 className="text-center text-3xl font-extrabold uppercase sm:text-4xl">The offer that does the selling for you</h2>
+        <p className="mx-auto mt-4 max-w-4xl text-center text-lg text-brand-onyx/80">
+          Look like the best agency in the market, close faster, skip the designer, and make every client feel like you
+          built their offer just for them... all in under 5 seconds.
+        </p>
+        <div className="mt-12 grid auto-rows-fr justify-items-center gap-8 md:grid-cols-2 min-[115rem]:grid-cols-4">
+          {benefits.map((b) => (
+            <AnimatedFeatureCard key={b.index} {...b} />
+          ))}
+        </div>
+      </section>
+      <section id="how-it-works" className="py-14 text-brand-onyx">
+        <h2 className="text-center text-3xl uppercase sm:text-4xl">Up and running in 3&nbsp;steps</h2>
+        <p className="mx-auto mt-4 max-w-4xl text-center text-lg text-brand-onyx/80">
+          No setup headaches. No designer. No waiting weeks to send your first branded offer.
+        </p>
+        {/* A journey: numbers sit outside the cards on one dashed path (across on desktop, down the left on phones) */}
+        <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+          <span aria-hidden className="absolute top-7 right-[16.67%] left-[16.67%] hidden border-t-4 border-dashed border-brand-blue/30 md:block" />
+          {steps.map((s, i) => (
+            <li key={s.title} className="relative flex gap-5 md:flex-col md:items-center md:gap-6">
+              {/* Phones: a dash from this circle down to the next one (gap-10 = 2.5rem), none after the last step */}
+              {i < steps.length - 1 && (
+                <span aria-hidden className="absolute top-7 left-[26px] h-[calc(100%+2.5rem)] border-l-4 border-dashed border-brand-blue/30 md:hidden" />
+              )}
+              <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-lime font-[family-name:var(--font-titan)] text-2xl text-brand-onyx ring-8 ring-background">
+                {i + 1}
+              </span>
+              <div className="flex-1 rounded-2xl bg-brand-blue p-8 text-brand-white md:w-full">
+                <h3 className="text-2xl">{s.title}</h3>
+                <p className="mt-3 leading-relaxed text-brand-white/85">{s.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
     </main>
   );

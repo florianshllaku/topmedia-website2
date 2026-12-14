@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Brand fonts (see bnsn_topmedia/topmedia.md): Bw Modelica for text, Titan One for headlines.
+const modelica = localFont({
+  variable: "--font-modelica",
+  src: [
+    { path: "../bnsn_topmedia/BwModelica-Regular.otf", weight: "400" },
+    { path: "../bnsn_topmedia/BwModelica-Medium.otf", weight: "500" },
+    { path: "../bnsn_topmedia/BwModelica-Bold.otf", weight: "700" },
+    { path: "../bnsn_topmedia/BwModelica-Black.otf", weight: "900" },
+  ],
 });
+
+const titan = localFont({ variable: "--font-titan", src: "../bnsn_topmedia/TitanOne-Regular.ttf" });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -31,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${modelica.variable} ${titan.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <header className="mx-auto flex w-full items-center justify-between gap-6 px-4 py-2 lg:w-4/5 lg:px-0">
