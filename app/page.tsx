@@ -1,5 +1,17 @@
 import Image from "next/image";
+import { Check, UserRoundPen, Video } from "lucide-react";
 import { AnimatedFeatureCard } from "@/components/ui/feature-card-1";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
+import { DownloadIcon } from "@/components/ui/download-icon";
+import { GooglePhotosIcon } from "@/components/ui/google-photos-icon";
+import { ImageIcon } from "@/components/ui/image-icon";
+import { MarketingIcon } from "@/components/ui/marketing-icon";
+import { ProfileIcon } from "@/components/ui/profile-icon";
+import { ReceiptTextIcon } from "@/components/ui/receipt-text-icon";
+import { SendIcon } from "@/components/ui/send-icon";
+import { StarHalfLineIcon } from "@/components/ui/star-half-line-icon";
+import { TradeUpIcon } from "@/components/ui/trade-up-icon";
+import { TimeDuration5Icon } from "@/components/ui/time-duration-5-icon";
 
 
 const benefits = [
@@ -22,6 +34,22 @@ const steps = [
     title: "Send branded offers and close bookings",
     desc: "Your setup is done. Type a hotel name, hit the button, and your offer is ready in 5 seconds. Personalized for the client. Branded to your agency. Ready to paste into WhatsApp or Instagram DM and win the booking.",
   },
+];
+
+const features = [
+  // Order follows the offer: what the client sees, what goes into it, why it sells, how fast, sending it, then reuse and video.
+  { icon: ImageIcon, title: "Visual offers", tagline: "Your client sees the hotel, not just the name.", desc: "Visual offers with real photos make the booking feel real before the client even replies. When a client can picture themselves at the pool, on the beach, or in the room... they stop comparing prices and start asking how to book." },
+  { icon: GooglePhotosIcon, title: "Hotel images pulled from Booking.com automatically", tagline: "1 click. Real photos. No downloading, no attaching.", desc: "Hit the button and TopMedia pulls the hotel photos straight from Booking.com into your offer. No opening a second tab. No saving images to your phone. The right photos are already in the offer before you finish typing." },
+  { icon: ReceiptTextIcon, title: "AI-written hotel description", tagline: "Your client understands the hotel before they ask a single question.", desc: "TopMedia pulls real information about the hotel from the web and writes a short paragraph that goes straight into the offer. Your client gets context, not just a name. You look like you researched it personally." },
+  { icon: StarHalfLineIcon, title: "Live ratings from Booking.com, Google, and Tripadvisor", tagline: "3 platforms of social proof in every offer, automatically.", desc: "The moment you type the hotel name, TopMedia pulls the review count and ratings from all 3 platforms and drops them into the offer. Your client sees proof that this hotel is trusted. No searching, no copy-pasting, no second tab." },
+  { icon: UserRoundPen, title: "Personalized by trip type", tagline: "A family offer reads like a family offer. A couples trip reads like a couples trip.", desc: "Select the travel reason and the AI rewrites the hotel description to match. Families get the kids pool and baby-friendly details. Couples get the live music and the romantic dinners. Friends get the vibe. Every client feels like you built their offer just for them." },
+  { icon: MarketingIcon, title: "Your brand on every offer, automatically", tagline: "Every offer you send is free marketing for your agency.", desc: "Your logo, your colors, your visual identity, on every single offer without you thinking about it. When clients forward your offer to friends, those friends see your agency name before they even ask who sent it. Every share builds your brand without you lifting a finger." },
+  { icon: TradeUpIcon, title: "Built-in sales psychology", tagline: "Every offer is designed to close, not just inform.", desc: "The client's name is on the image. The AI description sells the hotel instead of just describing it. Real photos create desire. These are the same tactics the best sales teams in the world use, built directly into every offer TopMedia generates." },
+  { icon: TimeDuration5Icon, title: "Ready in under 5 seconds", tagline: "Faster than typing a plain-text message.", desc: "Type the hotel name, hit the button, and the offer is built. No waiting on a designer. No losing the client while you put something together. Your reply lands fast and looks like it took hours." },
+  { icon: SendIcon, title: "The message writes itself too", tagline: "The offer and the text that goes with it, ready at the same time.", desc: "TopMedia generates the support message alongside the visual offer. You get the image and the words to send with it in 1 step. Paste both into WhatsApp, hit send, and the whole thing lands as a complete, professional package." },
+  { icon: ProfileIcon, title: "Ready-to-send qualifying questions for Instagram", tagline: "Stop typing the same questions from scratch every time.", desc: "TopMedia gives you a set of pre-written questions to copy and paste straight into your Instagram DMs. Ask the right things, qualify the client faster, and move the conversation toward a booking without thinking about what to say next." },
+  { icon: DownloadIcon, title: "Save your offer as a preset and reuse it instantly", tagline: "Build it once. Send it forever.", desc: "Save any offer as a preset inside TopMedia and pull it up the next time a client asks for the same destination. No rebuilding from scratch. No hunting for the details again. Your best offers are ready to go in seconds." },
+  { icon: Video, title: "Video offers with music and hotel footage", tagline: "Some hotels need to be felt, not just seen.", desc: "TopMedia generates your offer in video format too. Real hotel footage, background music, your branding. The client does not just see the hotel... they feel the ambiance of the city, the vibe of the resort, the energy of the destination. Send the video into their DM and let it close the booking for you." },
 ];
 
 // Each part of the offer is marked as a box in offer-card-2.png pixels: [left, top, width, height].
@@ -120,21 +148,18 @@ export default function Home() {
             live ratings, and an offer built for that one client... and showing is what closes bookings before the
             competitor even replies.
           </p>
-          <div className="flex items-center gap-x-4 sm:gap-x-8">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-x-8">
             <a href="#contact" className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
               Start For Free
             </a>
-            {/* shortcut: no WhatsApp number yet, so this opens WhatsApp without a chat; put the number in as https://wa.me/383XXXXXXXX */}
-            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-sm font-semibold sm:text-base">
-              Write to Us on WhatsApp
-            </a>
+            <WhatsAppButton />
           </div>
           <ul className="flex flex-col gap-2 sm:pl-10">
             {/* Same wording as the benefit cards below */}
             {benefits.map(({ title: c }) => (
               <li key={c} className="flex items-center gap-3">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-xs font-bold text-brand-onyx">
-                  ✓
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-brand-onyx">
+                  <Check aria-hidden size={14} strokeWidth={5} />
                 </span>
                 {c}
               </li>
@@ -194,6 +219,59 @@ export default function Home() {
             </li>
           ))}
         </ol>
+      </section>
+      {/* Onyx runs edge to edge (shadow + clip trick, no sideways scroll); the content keeps the page width */}
+      <section id="all-features" className="bg-brand-onyx py-20 text-brand-white shadow-[0_0_0_100vmax_#0f0f0f] [clip-path:inset(0_-100vmax)]">
+        <h2 className="text-center text-3xl uppercase sm:text-4xl">12 features built for 1 thing: your offer wins the booking</h2>
+        <p className="mx-auto mt-4 max-w-3xl text-center text-lg text-brand-white/80">
+          Every feature does a specific job. Together they turn a plain-text message into the most professional offer your
+          client has ever seen from an agency.
+        </p>
+        {/* Same look as the 3 steps: blue cards with a lime Titan number circle */}
+        <ul className="mt-16 grid gap-x-8 gap-y-12 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ icon: Icon, title, tagline, desc }, i) => (
+            <li key={title} className="relative rounded-2xl bg-brand-blue p-8 pt-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_0_40px_rgb(150_208_10/0.35)]">
+              <span className="absolute -top-5 -left-3 flex size-14 sm:-left-5 items-center justify-center rounded-full bg-brand-lime font-[family-name:var(--font-titan)] text-2xl text-brand-onyx ring-8 ring-brand-onyx">
+                {i + 1}
+              </span>
+              <span className="ml-auto flex size-14 items-center justify-center rounded-xl bg-brand-white/10">
+                <Icon aria-hidden size={32} className="size-8 text-brand-lime" />
+              </span>
+              <h3 className="mt-5 text-xl lg:text-2xl">{title}</h3>
+              <p className="mt-4 leading-relaxed text-brand-white/80">
+                {tagline} {desc}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {/* Final CTA: photo on the left, pitch on the right (stacked on phones) */}
+      <section className="mt-20 grid overflow-hidden rounded-3xl border-2 border-brand-blue bg-brand-white text-brand-onyx md:grid-cols-[2fr_3fr]">
+        <div className="relative min-h-80">
+          <Image
+            src="/images/cta-founder-2.jpg"
+            alt="Agency founder showing a branded TopMedia offer on her phone"
+            fill
+            sizes="(min-width: 768px) 40vw, 100vw"
+            className="object-cover object-[65%_40%]"
+          />
+        </div>
+        <div className="flex flex-col justify-center gap-6 p-8 sm:p-12">
+          <h2 className="text-3xl uppercase sm:text-4xl">Still sending plain-text offers?</h2>
+          <p className="text-xl font-bold sm:text-2xl">
+            Every booking you lose today goes to the agency that looked more professional in the client&apos;s inbox.
+          </p>
+          <p className="text-brand-onyx/70">
+            TopMedia takes 5 seconds. The next client you send to is already talking to 3 other agencies. Be the 1 that
+            shows up differently.
+          </p>
+          <a
+            href="#contact"
+            className="w-fit whitespace-nowrap rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]"
+          >
+            Start For Free
+          </a>
+        </div>
       </section>
     </main>
   );
