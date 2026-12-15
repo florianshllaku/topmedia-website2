@@ -14,6 +14,34 @@ import { TradeUpIcon } from "@/components/ui/trade-up-icon";
 import { TimeDuration5Icon } from "@/components/ui/time-duration-5-icon";
 
 
+const solutionSteps = [
+  "TopMedia pulls the photos from Booking.com.",
+  "Pulls the ratings from Booking.com, Tripadvisor, and Google.",
+  "Writes a description matched to the trip type, family, couple, friends, luxury.",
+  "Puts your agency logo and brand colors on the visual.",
+  "Adds your client's first name.",
+  "And delivers a branded, image-rich, personalized offer ready to paste into WhatsApp or Instagram DM.",
+];
+
+// Each item is one paragraph; `strong` ones are the short punch lines between them
+const problemParagraphs = [
+  {
+    text: "Right now, your client has 4 DMs open. Four agencies. Four offers. Same hotels. Same prices. Same format. A list. A number. A date.",
+  },
+  {
+    text: "There is nothing in your message that says you are different. Nothing that says you know more. Nothing that says you care more.",
+  },
+  { text: "So your client does what any person does when everything looks the same. They pick the cheapest one." },
+  { text: "Not because you are worse. Because you looked the same.", strong: true },
+  {
+    text: "You spent time finding the right hotel. You know the area. You know the reviews. You know why this one fits. But none of that shows up in a text message.",
+  },
+  { text: "The agency that charged less and knew less just took your client. And they will take the next one too.", strong: true },
+  {
+    text: "Because as long as your offer looks like a text message, your agency looks like every other agency. Price is the only lever left when nothing else is visible.",
+  },
+];
+
 const benefits = [
   {"index":"001","title":"Look more professional than competitors on DMs","desc":"Your offer lands in the client's chat with real hotel photos, live ratings, and your logo front and center. It looks nothing like the plain-text message every other agency just sent. You stand out before they even read a word.","imageSrc":"/images/star-badge.png","imageWidth":1024,"imageHeight":1024,color:"blue" as const},
   {"index":"002","title":"Close bookings before the client even calls","desc":"When your offer looks like it was built by a full design team, clients stop comparing prices. They reply. They ask how to pay. The visual does the selling before you say another word.","imageSrc":"/images/handshke.png","imageWidth":1024,"imageHeight":1024,color:"lime" as const},
@@ -181,6 +209,84 @@ export default function Home() {
             <Callouts phone className="sm:hidden" />
             <Callouts className="hidden sm:block lg:hidden 2xl:block" />
           </div>
+        </div>
+      </section>
+      {/* The problem: a short sales-letter block, one line per paragraph */}
+      <section id="problem" className="mt-10 py-14 text-brand-onyx">
+        <h2 className="mx-auto max-w-4xl text-center text-3xl uppercase sm:text-4xl">
+          Every agency in the market is sending the same message. Including you.
+        </h2>
+        <div className="mx-auto mt-10 max-w-3xl space-y-6 text-lg leading-relaxed">
+          {problemParagraphs.map(({ text, strong }) =>
+            strong ? (
+              <p key={text} className="border-l-4 border-brand-blue pl-4 text-xl font-bold">
+                {text}
+              </p>
+            ) : (
+              <p key={text} className="text-brand-onyx/80">
+                {text}
+              </p>
+            ),
+          )}
+          <p className="pt-4 text-2xl font-black">
+            That is not a you problem.{" "}
+            <span className="bg-brand-lime px-1">That is a presentation problem.</span>
+          </p>
+          <p className="text-xl font-bold">And it costs you a booking every time.</p>
+        </div>
+      </section>
+      {/* The solution: blue panel so it reads as the answer to the problem above */}
+      <section id="solution" className="mt-10 rounded-3xl bg-brand-blue px-6 py-14 text-brand-white sm:px-12">
+        <h2 className="text-center text-3xl uppercase sm:text-5xl">The Instant Presentation Layer.</h2>
+        <div className="mx-auto mt-10 max-w-3xl space-y-6 text-lg leading-relaxed">
+          <p className="text-brand-white/80">
+            The fix is not a redesign. It is not a new tool you have to learn. It is not hiring a designer or spending an
+            hour on Canva before every send.
+          </p>
+          <p className="text-xl font-bold">
+            It is one layer that sits between the offer data you already have and what your client actually sees.
+          </p>
+          <p className="pt-2 text-xl font-bold">You type the hotel name.</p>
+          <ul className="space-y-3">
+            {solutionSteps.map((step) => (
+              <li key={step} className="flex items-start gap-3">
+                <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-brand-onyx">
+                  <Check aria-hidden size={14} strokeWidth={5} />
+                </span>
+                {step}
+              </li>
+            ))}
+          </ul>
+          <p className="text-center text-3xl font-black">
+            <span className="bg-brand-lime px-2 text-brand-onyx">In under 5 seconds.</span>
+          </p>
+          <p className="text-brand-white/80">
+            Your client opens the DM and sees something completely different from every other agency in their inbox.
+          </p>
+        </div>
+        <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
+          {[
+            ["Not a list.", "A visual."],
+            ["Not generic.", "Personal."],
+            ["Not plain text.", "Your brand."],
+          ].map(([before, after]) => (
+            <div key={after} className="rounded-2xl bg-brand-white p-5 text-center text-brand-onyx">
+              <p className="text-brand-onyx/60 line-through">{before}</p>
+              <p className="mt-1 text-2xl font-black text-brand-blue">{after}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto mt-10 max-w-3xl space-y-6 text-lg leading-relaxed">
+          <p className="text-brand-white/80">
+            The gap between what you know about the trip and what your client feels in that message closes in one send.
+          </p>
+          <p className="border-l-4 border-brand-lime pl-4 text-xl font-bold">
+            You stop competing on price because you stop looking the same.
+          </p>
+          <h3 className="pt-4 text-center text-3xl uppercase sm:text-4xl">The agency that shows wins.</h3>
+          <p className="text-center text-brand-white/80">
+            You send the same offer data you always had. TopMedia changes what your client sees when they open it.
+          </p>
         </div>
       </section>
       <section id="features" className="mt-10 py-14 text-brand-onyx">

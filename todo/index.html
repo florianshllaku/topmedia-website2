@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TopMedia to-do</title>
+  <style>
+    :root { --blue: #052cc2; --white: #f2f3f4; --lime: #96d00a; --red: #db162f; --onyx: #0f0f0f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--white); color: var(--onyx); }
+    main { max-width: 640px; margin: 0 auto; padding: 32px 16px; }
+    h1 { margin: 0 0 4px; color: var(--blue); }
+    .count { margin: 0 0 24px; color: #0f0f0f99; }
+    form { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: var(--blue); }
+    input, textarea { width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; font: inherit; }
+    textarea { min-height: 64px; resize: vertical; }
+    button { cursor: pointer; border: 0; font: inherit; }
+    form button { justify-self: start; padding: 10px 24px; border-radius: 999px; background: var(--red); color: var(--white); font-weight: 700; }
+    ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; }
+    li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid #0f0f0f1a; }
+    li input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--lime); cursor: pointer; }
+    li strong { display: block; }
+    li p { margin: 4px 0 0; color: #0f0f0fb3; white-space: pre-wrap; }
+    li.done strong, li.done p { text-decoration: line-through; opacity: .45; }
+    .del { background: none; color: #0f0f0f66; font-size: 20px; line-height: 1; padding: 0 4px; }
+    .del:hover { color: var(--red); }
+    li > div { cursor: text; user-select: none; }
+    .edit { display: grid; gap: 8px; padding: 0; background: none; }
+    .edit input, .edit textarea { border: 1px solid #0f0f0f33; }
+    .edit button { padding: 6px 16px; border-radius: 999px; background: var(--blue); color: var(--white); font-weight: 700; }
+    .edit .cancel { background: #0f0f0f14; color: var(--onyx); }
+    .empty { text-align: center; color: #0f0f0f80; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>To-do</h1>
+    <p class="count" id="count"></p>
+    <form id="add">
+      <input name="title" placeholder="Task" required maxlength="200" autocomplete="off" />
+      <textarea name="description" placeholder="Description (optional)" maxlength="2000"></textarea>
+      <button>Add task</button>
+    </form>
+    <ul id="list"></ul>
+  </main>
+  <script>
+    const list = document.getElementById("list");
+    const api = (method, body) =>
+      fetch("/api/todos", { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) })
+        .then((r) => r.json());
+
+    function render(todos) {
+      if (!Array.isArray(todos)) return alert(todos.error || "Something went wrong");
+      const open = todos.filter((t) => !t.done).length;
+      document.getElementById("count").textContent = `${open} open · ${todos.length - open} done`;
+      list.replaceChildren(
+        ...[...todos].sort((a, b) => a.done - b.done).map((t) => {
+          const li = document.createElement("li");
+          li.className = t.done ? "done" : "";
+          const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: t.done, title: "Mark as done" });
+          box.onchange = () => api("PATCH", { id: t.id, done: box.checked }).then(render);
+          const text = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = t.title;
+          text.append(title);
+          if (t.description) {
+            const p = document.createElement("p");
+            p.textContent = t.description;
+            text.append(p);
+          }
+          text.title = "Double-click to edit";
+          text.ondblclick = () => edit(li, text, t);
+          const del = Object.assign(document.createElement("button"), { className: "del", textContent: "×", title: "Delete" });
+          del.onclick = () => confirm(`Delete "${t.title}"?`) && api("DELETE", { id: t.id }).then(render);
+          li.append(box, text, del);
+          return li;
+        })
+      );
+      if (!todos.length) list.innerHTML = '<li class="empty" style="display:block">No tasks yet.</li>';
+    }
+
+    // Swap the task text for a small form. Enter (or Ctrl+Enter in the description) saves, Esc cancels.
+    function edit(li, text, t) {
+      const form = document.createElement("form");
+      form.className = "edit";
+      form.innerHTML =
+        '<input name="title" required maxlength="200" />' +
+        '<textarea name="description" maxlength="2000" placeholder="Description (optional)"></textarea>' +
+        '<div><button>Save</button> <button type="button" class="cancel">Cancel</button></div>';
+      form.elements.title.value = t.title;
+      form.elements.description.value = t.description || "";
+      const cancel = () => form.replaceWith(text);
+      form.querySelector(".cancel").onclick = cancel;
+      form.onkeydown = (e) => {
+        if (e.key === "Escape") cancel();
+        if (e.key === "Enter" && (e.target.name === "title" || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); }
+      };
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        api("PATCH", { id: t.id, title: form.elements.title.value, description: form.elements.description.value }).then(render);
+      };
+      text.replaceWith(form);
+      form.elements.title.focus();
+      form.elements.title.select();
+    }
+
+    document.getElementById("add").onsubmit = (e) => {
+      e.preventDefault();
+      const form = e.target;
+      api("POST", { title: form.elements.title.value, description: form.elements.description.value }).then((todos) => {
+        render(todos);
+        form.reset();
+        form.elements.title.focus();
+      });
+    };
+
+    api("GET").then(render);
+  </script>
+</body>
+</html>
