@@ -48,6 +48,16 @@ Avoid white text on lime and red on blue, because both are hard to read.
 | Website      | topmedia.wtf                                                                                                                                                                            |
 | Mission      | To give every travel agency in Kosovo and the Balkans the power to present offers that look completely different from every competitor, starting with the very first message they send. |
 
+### What is TopMedia?
+
+**The Offer Presentation Platform**
+
+TopMedia is the offer presentation platform for travel agencies. You type a hotel
+name, it builds a branded visual with photos, ratings, and a personalized
+description in under 5 seconds. Solves the problem of every agency sending the
+same plain-text WhatsApp message and losing clients to whoever looked more
+professional.
+
 ---
 
 ## 2. Founder (Bio)
@@ -356,7 +366,7 @@ work harder than every agency around you, build your business from scratch, and 
 | Offer name | TopMedia                                                                                                                                                                                                                                                                          |
 | Category   | Software / SaaS                                                                                                                                                                                                                                                                   |
 | Type       | Monthly subscription                                                                                                                                                                                                                                                              |
-| Price      | From 79 euros/month (Start: 1,000 generations, about 165 clients a month if you send 6 offers per request), 179 euros/month (Pro: 5,000 generations, around 800 clients a month if you send 6 offers per request), 300 euros/month (Unlimited: unlimited generations and clients) |
+| Price      | From 79 euros/month (Start: 1,000 generations, about 165 clients a month if you send 6 offers per request), 179 euros/month (Pro: 5,000 generations, around 800 clients a month if you send 6 offers per request), 299 euros/month (Unlimited: unlimited generations and clients) |
 | Guarantee  | No guarantee or trial period. TopMedia is a monthly subscription with no refunds.                                                                                                                                                                                                 |
 
 ### What it is (offer details)

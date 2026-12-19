@@ -56,7 +56,7 @@ export function AnimatedFeatureCard({ index, title, desc, imageSrc, imageWidth, 
       {/* flex-1: the text box fills the card, so with equal-height cards every text box is as big as the tallest */}
       <div className="relative flex-1 rounded-lg border border-brand-onyx/10 bg-brand-white/80 p-4 backdrop-blur-sm">
         <h3 className="mb-2 text-lg font-extrabold text-brand-onyx">{title}</h3>
-        <p className="text-sm leading-relaxed text-brand-onyx/80">{desc}</p>
+        <p className="text-sm text-justify leading-relaxed text-brand-onyx/80">{desc}</p>
       </div>
     </motion.div>
   );

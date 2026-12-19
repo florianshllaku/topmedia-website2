@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { Check, UserRoundPen, Video } from "lucide-react";
+import { ArrowRight, Check, UserRoundPen, Video } from "lucide-react";
+import { FaqList, topFaqs } from "@/components/faq";
+import { FinalCta } from "@/components/final-cta";
 import { AnimatedFeatureCard } from "@/components/ui/feature-card-1";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { DownloadIcon } from "@/components/ui/download-icon";
@@ -12,6 +14,7 @@ import { SendIcon } from "@/components/ui/send-icon";
 import { StarHalfLineIcon } from "@/components/ui/star-half-line-icon";
 import { TradeUpIcon } from "@/components/ui/trade-up-icon";
 import { TimeDuration5Icon } from "@/components/ui/time-duration-5-icon";
+import { getT, type Lang } from "@/lib/i18n";
 
 
 const solutionSteps = [
@@ -19,7 +22,7 @@ const solutionSteps = [
   "Pulls the ratings from Booking.com, Tripadvisor, and Google.",
   "Writes a description matched to the trip type, family, couple, friends, luxury.",
   "Puts your agency logo and brand colors on the visual.",
-  "Adds your client's first name.",
+  "Adds your client's name.",
   "And delivers a branded, image-rich, personalized offer ready to paste into WhatsApp or Instagram DM.",
 ];
 
@@ -109,7 +112,7 @@ const GAP = 4;
 const SLANT = "polygon(0 0, 100% 0, calc(100% - (100svh - 8rem) * 0.0349) 100%, 0 100%)";
 
 // Phones: the card keeps its 3/4 width, so labels sit level with their dot, starting in the side margin and overlapping the card edge.
-function Callouts({ phone = false, className }: { phone?: boolean; className: string }) {
+function Callouts({ phone = false, className, t }: { phone?: boolean; className: string; t: (s: string) => string }) {
   const items = labels.map((l) => ({ ...l, labelY: phone ? l.y : l.labelY }));
   const edge = phone ? -16 : 100 + GAP;
   return (
@@ -140,7 +143,7 @@ function Callouts({ phone = false, className }: { phone?: boolean; className: st
             }`}
             style={{ top: `${l.labelY}%`, [(l.side === "left") === phone ? "left" : "right"]: `${edge}%` }}
           >
-            {l.text}
+            {t(l.text)}
           </span>
         </div>
       ))}
@@ -148,7 +151,9 @@ function Callouts({ phone = false, className }: { phone?: boolean; className: st
   );
 }
 
-export default function Home() {
+// The landing page; every visible text goes through t() so /sq can show the Albanian from messages/sq.json.
+export function Home({ lang }: { lang: Lang }) {
+  const t = getT(lang);
   return (
     <main className="mx-auto w-full px-4 pb-10 lg:w-4/5 lg:px-0">
       {/* shortcut: 8rem ≈ header height (92px logo + padding) + bottom gap; update if the header size changes */}
@@ -161,26 +166,23 @@ export default function Home() {
         >
           <span className="hidden w-fit items-center gap-2 rounded-full border border-brand-lime sm:flex px-4 py-1.5 text-xs font-semibold sm:text-sm">
             <span className="size-2 rounded-full bg-brand-lime" />
-            For travel agencies that want to close more bookings...
+            {t("For travel agencies that want to close more bookings...")}
           </span>
           <h1 className="text-3xl font-extrabold uppercase leading-tight [text-shadow:0_0_20px_rgb(242_243_244/0.5)] sm:text-5xl">
-            The agency that shows wins.
+            <span>{t("The agency that shows wins.")}</span>
             <br />
-            The agency that tells loses.
+            <span>{t("The agency that tells loses.")}</span>
             <br />
-            Which one are you?
+            <span>{t("Which one are you?")}</span>
           </h1>
           <p className="max-w-2xl text-brand-white/80 sm:text-justify">
-            Most agencies tell. They type a hotel name, a price, and hit send. They have been doing it that way for
-            years and they think that is enough. TopMedia makes you the agency that shows... with real hotel photos,
-            live ratings, and an offer built for that one client... and showing is what closes bookings before the
-            competitor even replies.
+            {t("Most agencies tell. They type a hotel name, a price, and hit send. They have been doing it that way for years and they think that is enough. TopMedia makes you the agency that shows... with real hotel photos, live ratings, and an offer built for that one client... and showing is what closes bookings before the competitor even replies.")}
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-x-8">
             <a href="#contact" className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
-              Start For Free
+              {t("Start For Free")}
             </a>
-            <WhatsAppButton />
+            <WhatsAppButton label={t("Write to Us on WhatsApp")} />
           </div>
           <ul className="flex flex-col gap-2 sm:pl-10">
             {/* Same wording as the benefit cards below */}
@@ -189,7 +191,7 @@ export default function Home() {
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-brand-onyx">
                   <Check aria-hidden size={14} strokeWidth={5} />
                 </span>
-                {c}
+                {t(c)}
               </li>
             ))}
           </ul>
@@ -198,7 +200,7 @@ export default function Home() {
           <div className="relative w-3/4 max-w-sm sm:w-[42%] lg:w-[66%] lg:max-w-none 2xl:w-[calc(100%-13.5rem)]">
             <Image
               src="/images/offer-card-2.png"
-              alt="A branded TopMedia hotel offer with photos, ratings and price"
+              alt={t("A branded TopMedia hotel offer with photos, ratings and price")}
               width={737}
               height={1305}
               sizes="(min-width: 1024px) 20vw, 75vw"
@@ -206,62 +208,61 @@ export default function Home() {
               loading="eager"
             />
             {/* Phone labels overlap the card edge; tablets and 1536px+ get angled lines; hidden 1024-1535px, where the side space is too narrow. */}
-            <Callouts phone className="sm:hidden" />
-            <Callouts className="hidden sm:block lg:hidden 2xl:block" />
+            <Callouts t={t} phone className="sm:hidden" />
+            <Callouts t={t} className="hidden sm:block lg:hidden 2xl:block" />
           </div>
         </div>
       </section>
       {/* The problem: a short sales-letter block, one line per paragraph */}
       <section id="problem" className="mt-10 py-14 text-brand-onyx">
         <h2 className="mx-auto max-w-4xl text-center text-3xl uppercase sm:text-4xl">
-          Every agency in the market is sending the same message. Including you.
+          {t("Every agency in the market is sending the same message. Including you.")}
         </h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-6 text-lg leading-relaxed">
           {problemParagraphs.map(({ text, strong }) =>
             strong ? (
               <p key={text} className="border-l-4 border-brand-blue pl-4 text-xl font-bold">
-                {text}
+                {t(text)}
               </p>
             ) : (
               <p key={text} className="text-brand-onyx/80">
-                {text}
+                {t(text)}
               </p>
             ),
           )}
           <p className="pt-4 text-2xl font-black">
-            That is not a you problem.{" "}
-            <span className="bg-brand-lime px-1">That is a presentation problem.</span>
+            <span>{t("That is not a you problem.")}</span>{" "}
+            <span className="bg-brand-lime px-1">{t("That is a presentation problem.")}</span>
           </p>
-          <p className="text-xl font-bold">And it costs you a booking every time.</p>
+          <p className="text-xl font-bold">{t("And it costs you a booking every time.")}</p>
         </div>
       </section>
       {/* The solution: blue panel so it reads as the answer to the problem above */}
       <section id="solution" className="mt-10 rounded-3xl bg-brand-blue px-6 py-14 text-brand-white sm:px-12">
-        <h2 className="text-center text-3xl uppercase sm:text-5xl">The Instant Presentation Layer.</h2>
+        <h2 className="text-center text-3xl uppercase sm:text-5xl">{t("The Instant Presentation Layer.")}</h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-6 text-lg leading-relaxed">
           <p className="text-brand-white/80">
-            The fix is not a redesign. It is not a new tool you have to learn. It is not hiring a designer or spending an
-            hour on Canva before every send.
+            {t("The fix is not a redesign. It is not a new tool you have to learn. It is not hiring a designer or spending an hour on Canva before every send.")}
           </p>
           <p className="text-xl font-bold">
-            It is one layer that sits between the offer data you already have and what your client actually sees.
+            {t("It is one layer that sits between the offer data you already have and what your client actually sees.")}
           </p>
-          <p className="pt-2 text-xl font-bold">You type the hotel name.</p>
+          <p className="pt-2 text-xl font-bold">{t("You type the hotel name.")}</p>
           <ul className="space-y-3">
             {solutionSteps.map((step) => (
               <li key={step} className="flex items-start gap-3">
                 <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-lime text-brand-onyx">
                   <Check aria-hidden size={14} strokeWidth={5} />
                 </span>
-                {step}
+                {t(step)}
               </li>
             ))}
           </ul>
           <p className="text-center text-3xl font-black">
-            <span className="bg-brand-lime px-2 text-brand-onyx">In under 5 seconds.</span>
+            <span className="bg-brand-lime px-2 text-brand-onyx">{t("In under 5 seconds.")}</span>
           </p>
           <p className="text-brand-white/80">
-            Your client opens the DM and sees something completely different from every other agency in their inbox.
+            {t("Your client opens the DM and sees something completely different from every other agency in their inbox.")}
           </p>
         </div>
         <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
@@ -271,67 +272,41 @@ export default function Home() {
             ["Not plain text.", "Your brand."],
           ].map(([before, after]) => (
             <div key={after} className="rounded-2xl bg-brand-white p-5 text-center text-brand-onyx">
-              <p className="text-brand-onyx/60 line-through">{before}</p>
-              <p className="mt-1 text-2xl font-black text-brand-blue">{after}</p>
+              <p className="text-brand-onyx/60 line-through">{t(before)}</p>
+              <p className="mt-1 text-2xl font-black text-brand-blue">{t(after)}</p>
             </div>
           ))}
         </div>
         <div className="mx-auto mt-10 max-w-3xl space-y-6 text-lg leading-relaxed">
           <p className="text-brand-white/80">
-            The gap between what you know about the trip and what your client feels in that message closes in one send.
+            {t("The gap between what you know about the trip and what your client feels in that message closes in one send.")}
           </p>
           <p className="border-l-4 border-brand-lime pl-4 text-xl font-bold">
-            You stop competing on price because you stop looking the same.
+            {t("You stop competing on price because you stop looking the same.")}
           </p>
-          <h3 className="pt-4 text-center text-3xl uppercase sm:text-4xl">The agency that shows wins.</h3>
+          <h3 className="pt-4 text-center text-3xl uppercase sm:text-4xl">{t("The agency that shows wins.")}</h3>
           <p className="text-center text-brand-white/80">
-            You send the same offer data you always had. TopMedia changes what your client sees when they open it.
+            {t("You send the same offer data you always had. TopMedia changes what your client sees when they open it.")}
           </p>
         </div>
       </section>
       <section id="features" className="mt-10 py-14 text-brand-onyx">
-        <h2 className="text-center text-3xl font-extrabold uppercase sm:text-4xl">The offer that does the selling for you</h2>
+        <h2 className="text-center text-3xl font-extrabold uppercase sm:text-4xl">{t("The offer that does the selling for you")}</h2>
         <p className="mx-auto mt-4 max-w-4xl text-center text-lg text-brand-onyx/80">
-          Look like the best agency in the market, close faster, skip the designer, and make every client feel like you
-          built their offer just for them... all in under 5 seconds.
+          {t("Look like the best agency in the market, close faster, skip the designer, and make every client feel like you built their offer just for them... all in under 5 seconds.")}
         </p>
         <div className="mt-12 grid auto-rows-fr justify-items-center gap-8 md:grid-cols-2 min-[115rem]:grid-cols-4">
           {benefits.map((b) => (
-            <AnimatedFeatureCard key={b.index} {...b} />
+            <AnimatedFeatureCard key={b.index} {...b} title={t(b.title)} desc={t(b.desc)} />
           ))}
         </div>
       </section>
-      <section id="how-it-works" className="py-14 text-brand-onyx">
-        <h2 className="text-center text-3xl uppercase sm:text-4xl">Up and running in 3&nbsp;steps</h2>
-        <p className="mx-auto mt-4 max-w-4xl text-center text-lg text-brand-onyx/80">
-          No setup headaches. No designer. No waiting weeks to send your first branded offer.
-        </p>
-        {/* A journey: numbers sit outside the cards on one dashed path (across on desktop, down the left on phones) */}
-        <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          <span aria-hidden className="absolute top-7 right-[16.67%] left-[16.67%] hidden border-t-4 border-dashed border-brand-blue/30 md:block" />
-          {steps.map((s, i) => (
-            <li key={s.title} className="relative flex gap-5 md:flex-col md:items-center md:gap-6">
-              {/* Phones: a dash from this circle down to the next one (gap-10 = 2.5rem), none after the last step */}
-              {i < steps.length - 1 && (
-                <span aria-hidden className="absolute top-7 left-[26px] h-[calc(100%+2.5rem)] border-l-4 border-dashed border-brand-blue/30 md:hidden" />
-              )}
-              <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-lime font-[family-name:var(--font-titan)] text-2xl text-brand-onyx ring-8 ring-background">
-                {i + 1}
-              </span>
-              <div className="flex-1 rounded-2xl bg-brand-blue p-8 text-brand-white md:w-full">
-                <h3 className="text-2xl">{s.title}</h3>
-                <p className="mt-3 leading-relaxed text-brand-white/85">{s.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <SetupSteps t={t} />
       {/* Onyx runs edge to edge (shadow + clip trick, no sideways scroll); the content keeps the page width */}
       <section id="all-features" className="bg-brand-onyx py-20 text-brand-white shadow-[0_0_0_100vmax_#0f0f0f] [clip-path:inset(0_-100vmax)]">
-        <h2 className="text-center text-3xl uppercase sm:text-4xl">12 features built for 1 thing: your offer wins the booking</h2>
+        <h2 className="text-center text-3xl uppercase sm:text-4xl">{t("12 features built for 1 thing: your offer wins the booking")}</h2>
         <p className="mx-auto mt-4 max-w-3xl text-center text-lg text-brand-white/80">
-          Every feature does a specific job. Together they turn a plain-text message into the most professional offer your
-          client has ever seen from an agency.
+          {t("Every feature does a specific job. Together they turn a plain-text message into the most professional offer your client has ever seen from an agency.")}
         </p>
         {/* Same look as the 3 steps: blue cards with a lime Titan number circle */}
         <ul className="mt-16 grid gap-x-8 gap-y-12 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
@@ -343,42 +318,61 @@ export default function Home() {
               <span className="ml-auto flex size-14 items-center justify-center rounded-xl bg-brand-white/10">
                 <Icon aria-hidden size={32} className="size-8 text-brand-lime" />
               </span>
-              <h3 className="mt-5 text-xl lg:text-2xl">{title}</h3>
-              <p className="mt-4 leading-relaxed text-brand-white/80">
-                {tagline} {desc}
+              <h3 className="mt-5 text-xl lg:text-2xl">{t(title)}</h3>
+              <p className="mt-4 text-justify leading-relaxed text-brand-white/80">
+                <span>{t(tagline)}</span> <span>{t(desc)}</span>
               </p>
             </li>
           ))}
         </ul>
       </section>
-      {/* Final CTA: photo on the left, pitch on the right (stacked on phones) */}
-      <section className="mt-20 grid overflow-hidden rounded-3xl border-2 border-brand-blue bg-brand-white text-brand-onyx md:grid-cols-[2fr_3fr]">
-        <div className="relative min-h-80">
-          <Image
-            src="/images/cta-founder-2.jpg"
-            alt="Agency founder showing a branded TopMedia offer on her phone"
-            fill
-            sizes="(min-width: 768px) 40vw, 100vw"
-            className="object-cover object-[65%_40%]"
-          />
-        </div>
-        <div className="flex flex-col justify-center gap-6 p-8 sm:p-12">
-          <h2 className="text-3xl uppercase sm:text-4xl">Still sending plain-text offers?</h2>
-          <p className="text-xl font-bold sm:text-2xl">
-            Every booking you lose today goes to the agency that looked more professional in the client&apos;s inbox.
-          </p>
-          <p className="text-brand-onyx/70">
-            TopMedia takes 5 seconds. The next client you send to is already talking to 3 other agencies. Be the 1 that
-            shows up differently.
-          </p>
-          <a
-            href="#contact"
-            className="w-fit whitespace-nowrap rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]"
-          >
-            Start For Free
-          </a>
-        </div>
+      {/* FAQ teaser: the top 6, the rest live on /faq */}
+      <section id="faq" className="mt-10 py-14 text-brand-onyx">
+        <h2 className="text-center text-3xl uppercase sm:text-4xl">{t("6 answers at a glance")}</h2>
+        <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-brand-onyx/70">
+          {t("Straight answers. No fine print. Everything you want to know before you send your first offer that actually looks different.")}
+        </p>
+        <FaqList items={topFaqs} t={t} className="mt-10" />
+        <a
+          href={lang === "sq" ? "/sq/faq" : "/faq"}
+          className="group mx-auto mt-10 flex w-fit items-center gap-2 whitespace-nowrap rounded-full border-2 border-brand-onyx px-8 py-3 font-semibold transition-colors hover:bg-brand-onyx hover:text-brand-white"
+        >
+          {t("See more questions")}
+          <ArrowRight aria-hidden size={18} className="transition-transform group-hover:translate-x-1" />
+        </a>
       </section>
+      <FinalCta t={t} />
     </main>
+  );
+}
+
+// The 3 setup steps, shared by the home and How it works pages.
+export function SetupSteps({ t }: { t: (s: string) => string }) {
+  return (
+    <section id="how-it-works" className="py-14 text-brand-onyx">
+      <h2 className="text-center text-3xl uppercase sm:text-4xl">{t("Up and running in 3\u00a0steps")}</h2>
+      <p className="mx-auto mt-4 max-w-4xl text-center text-lg text-brand-onyx/80">
+        {t("No setup headaches. No designer. No waiting weeks to send your first branded offer.")}
+      </p>
+      {/* A journey: numbers sit outside the cards on one dashed path (across on desktop, down the left on phones) */}
+      <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+        <span aria-hidden className="absolute top-7 right-[16.67%] left-[16.67%] hidden border-t-4 border-dashed border-brand-blue/30 md:block" />
+        {steps.map((s, i) => (
+          <li key={s.title} className="relative flex gap-5 md:flex-col md:items-center md:gap-6">
+            {/* Phones: a dash from this circle down to the next one (gap-10 = 2.5rem), none after the last step */}
+            {i < steps.length - 1 && (
+              <span aria-hidden className="absolute top-7 left-[26px] h-[calc(100%+2.5rem)] border-l-4 border-dashed border-brand-blue/30 md:hidden" />
+            )}
+            <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-lime font-[family-name:var(--font-titan)] text-2xl text-brand-onyx ring-8 ring-background">
+              {i + 1}
+            </span>
+            <div className="flex-1 rounded-2xl bg-brand-blue p-8 text-brand-white md:w-full">
+              <h3 className="text-2xl">{t(s.title)}</h3>
+              <p className="mt-3 text-justify leading-relaxed text-brand-white/85">{t(s.desc)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
