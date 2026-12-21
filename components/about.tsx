@@ -81,8 +81,9 @@ export function About({ lang }: { lang: Lang }) {
                 {"When We Were the Client"}
               </h1>
             ) : (
-              // pre-line: a "\n" in the translation starts a new headline line
-              <h1 className={`${h1} whitespace-pre-line sm:text-5xl`}>{head}</h1>
+              // Phone: flows freely at a readable size (~4 lines). sm+: each "\n" line of the translation stays on 1 line,
+              // sized to the panel like the English (longest sq line ~17em), so the headline keeps its 3 lines.
+              <h1 className={`${h1} text-2xl sm:whitespace-pre sm:text-[min(5.2cqw,3rem)]`}>{head}</h1>
             );
           })()}
           <p className="max-w-2xl text-lg leading-relaxed text-brand-white/80 sm:text-justify sm:text-xl">

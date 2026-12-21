@@ -15,10 +15,10 @@ export function FinalCta({ t }: { t: (s: string) => string }) {
       </div>
       <div className="flex flex-col justify-center gap-6 p-8 sm:p-12">
         <h2 className="text-3xl uppercase sm:text-4xl">{t("Still sending plain-text offers?")}</h2>
-        <p className="text-justify text-xl font-bold sm:text-2xl">
+        <p className="sm:text-justify text-xl font-bold sm:text-2xl">
           {t("Every booking you lose today goes to the agency that looked more professional in the client's inbox.")}
         </p>
-        <p className="text-justify text-brand-onyx/70">
+        <p className="sm:text-justify text-brand-onyx/70">
           {t("TopMedia takes 5 seconds. The next client you send to is already talking to 3 other agencies. Be the 1 that shows up differently.")}
         </p>
         <a

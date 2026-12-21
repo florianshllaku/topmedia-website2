@@ -7,6 +7,7 @@ import { SocialLinks } from "@/components/ui/social-links";
 import { LangToggle, NavLinks } from "@/components/ui/header-nav";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { TranslateEditor } from "@/components/translate-editor";
+import { Analytics } from "@vercel/analytics/next";
 import { getT, sqDict, type Lang } from "@/lib/i18n";
 import "@/app/globals.css";
 
@@ -168,6 +169,7 @@ export function SiteLayout({ children, lang }: { children: React.ReactNode; lang
         </footer>
         {/* Click-to-translate tool: only on the English page while running `npm run dev` */}
         {lang === "en" && process.env.NODE_ENV === "development" && <TranslateEditor initial={sqDict} />}
+        <Analytics />
       </body>
     </html>
   );
