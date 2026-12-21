@@ -45,7 +45,7 @@ const phases = [
     title: "Under 5 seconds",
     featured: true,
     steps: [
-      { title: "Photos, ratings, description", text: "4 to 5 hotel photos from Booking.com, live ratings from Booking.com, Tripadvisor and Google, and a description written for the trip type." },
+      { title: "Photos, ratings, description", text: "30 hotel photos from Booking.com, live ratings from Booking.com, Tripadvisor and Google, and a description written for the trip type." },
       { title: "Your brand, their name", text: "Your logo and brand colors go on the offer, with your client's first name on the image." },
       { title: "The offer is ready", text: "A branded, personalized visual offer, built before your client finishes reading your last message." },
     ],

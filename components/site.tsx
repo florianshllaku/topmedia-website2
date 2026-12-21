@@ -64,7 +64,7 @@ export function SiteLayout({ children, lang }: { children: React.ReactNode; lang
             <a href="#contact" className="hidden rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f] whitespace-nowrap sm:block">
               {t("Start For Free")}
             </a>
-            <a href="#login" className="whitespace-nowrap rounded-full border-2 border-brand-onyx px-5 py-2 font-semibold sm:px-8 sm:py-2.5">
+            <a href="https://app.topmedia.wtf" className="whitespace-nowrap rounded-full border-2 border-brand-onyx px-5 py-2 font-semibold sm:px-8 sm:py-2.5">
               {t("Login")}
             </a>
             {/* Mobile menu below lg. shortcut: <details> stays open after tapping an in-page link; make it a client component if that bothers. */}
