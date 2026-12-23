@@ -30,7 +30,7 @@ export const topFaqs: Faq[] = [
   },
   {
     q: "How much does it cost?",
-    a: "From 79 euros a month. Start: 1,000 generations, around 165 clients a month. Pro: 179 euros for 5,000 generations, around 800 clients. Unlimited: 299 euros for unlimited offers plus the 15-second video version. One designer charges 50 euros for a single offer.",
+    a: "From 79 euros a month. Start: 1,000 generations, around 165 clients a month. Pro: 179 euros for 5,000 generations, around 800 clients. Unlimited: 299 euros for unlimited offers plus the 15-second video version.",
   },
 ];
 
@@ -74,7 +74,7 @@ export const moreFaqs: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Why not just use Canva or hire a designer?",
-        a: "Canva doesn't pull hotel photos or ratings, so you still type everything by hand for 20 minutes per offer. A freelancer charges 40 to 80 euros per offer and takes 2 hours. By then, your client has booked with someone else.",
+        a: "Because no one can keep up. You send every client around 6 offers, and many clients write to you at the same time. No designer and no Canva template can build that many offers that fast. And neither pulls the hotel photos or ratings for you. TopMedia does it all in under 5 seconds.",
       },
       {
         q: "How many designs are included in the price?",
