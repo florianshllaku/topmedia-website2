@@ -141,7 +141,7 @@ export function SiteLayout({ children, lang }: { children: React.ReactNode; lang
                   <div>
                     <dt className="text-sm text-brand-white/60">{t("Phone")}</dt>
                     <dd>
-                      <a href="tel:+38348453595" className="hover:underline">+383 48 453 595</a>
+                      <a href="tel:+38349453595" className="hover:underline">+383 49 453 595</a>
                     </dd>
                   </div>
                   <div>

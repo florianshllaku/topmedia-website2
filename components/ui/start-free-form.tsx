@@ -1,36 +1,40 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { whatsappUrl } from "@/components/ui/whatsapp-button";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { LEAD_KEY } from "@/lib/free-offers";
 
 type TextKey =
-  | "title" | "name" | "agency" | "instagram" | "email" | "phone" | "nameHint" | "agencyHint" | "instagramHint" | "emailHint" | "optional" | "sticker" | "plan" | "planNote" | "submit"
-  | "sentTitle" | "sentNote" | "reopen" | "greeting" | "planLabel";
+  | "title" | "name" | "agency" | "instagram" | "email" | "phone" | "nameHint" | "agencyHint" | "instagramHint" | "emailHint" | "optional" | "sticker" | "plan" | "planNote" | "submit";
 
 const inputClass =
-  "w-full rounded-2xl border-2 border-transparent bg-brand-blue/8 px-4 py-3.5 text-base outline-none transition-colors placeholder:text-brand-onyx/55 hover:bg-brand-blue/12 focus:border-brand-blue focus:bg-white";
+  "w-full rounded-2xl border-2 border-transparent bg-brand-blue/8 px-4 py-2 text-base outline-none transition-colors placeholder:text-brand-onyx/55 hover:bg-brand-blue/12 focus:border-brand-blue focus:bg-white";
 
-// The site has no backend: submitting opens WhatsApp with the details written as a message, and the visitor presses send.
-// To store leads as well, POST them from submit() to a route handler.
-export function StartFreeForm({ plans, text }: { plans: { name: string; label: string; price: string }[]; text: Record<TextKey, string> }) {
-  const [url, setUrl] = useState("");
+// Submitting goes straight to the offers page. The details stay in the visitor's browser and are added to the WhatsApp
+// message they send from there; nothing reaches us before that. To get every lead, POST the details from submit() to a route handler.
+export function StartFreeForm({ next, plans, text }: { next: string; plans: { name: string; label: string; price: string }[]; text: Record<TextKey, string> }) {
+  const router = useRouter();
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const get = (key: string) => String(data.get(key) ?? "").trim();
-    // Optional fields left empty stay out of the message.
+    // Always in Albanian, on the English page too: this is the WhatsApp message TopMedia receives.
+    // Optional fields left empty stay out of it.
     const details = [
-      [text.name, get("name")],
-      [text.agency, get("agency")],
-      [text.phone, get("phone")],
-      [text.instagram, get("instagram")],
-      [text.email, get("email")],
-      [text.planLabel, get("plan")],
+      ["Emri", get("name")],
+      ["Agjencia", get("agency")],
+      ["Telefoni", get("phone")],
+      ["Instagrami", get("instagram")],
+      ["Emaili", get("email")],
+      ["Plani", get("plan")],
     ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
-    const link = whatsappUrl([text.greeting, "", ...details].join("\n"));
-    setUrl(link);
-    window.open(link, "_blank", "noopener,noreferrer");
+    try {
+      localStorage.setItem(LEAD_KEY, details.join("\n"));
+    } catch {
+      // Storage is blocked: the offers page opens anyway.
+    }
+    router.push(next);
   }
 
   const fields = [
@@ -49,16 +53,15 @@ export function StartFreeForm({ plans, text }: { plans: { name: string; label: s
     <form
       method="post"
       onSubmit={submit}
-      onChange={() => setUrl("")}
-      className="relative flex w-full flex-col gap-5 rounded-3xl bg-white p-5 pt-10 text-brand-onyx shadow-[8px_8px_0_#96d00a] sm:p-8 sm:pt-11"
+      className="flex w-full flex-col justify-center gap-4 bg-white lg:justify-between px-5 py-10 text-brand-onyx sm:p-14"
     >
-      <span className="absolute -top-5 right-6 rotate-3 rounded-full bg-brand-lime px-5 py-2 font-[family-name:var(--font-titan)] text-lg shadow-[4px_4px_0_#0f0f0f]">
+      <span className="w-fit rotate-3 rounded-full bg-brand-lime px-5 py-2 font-[family-name:var(--font-titan)] text-lg shadow-[4px_4px_0_#0f0f0f]">
         {text.sticker}
       </span>
       <h2 className="text-2xl uppercase sm:text-3xl">{text.title}</h2>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {fields.map(({ label, ...field }) => (
-          <label key={field.name} className="flex flex-col gap-1.5 text-sm font-bold">
+          <label key={field.name} className="flex flex-col gap-1 text-sm font-bold">
             <span>
               {label}
               {!field.required && optional}
@@ -68,20 +71,20 @@ export function StartFreeForm({ plans, text }: { plans: { name: string; label: s
           </label>
         ))}
       </div>
-      <fieldset>
+      <fieldset className="@container">
         <legend className="text-sm font-bold">
           {text.plan}
           {optional}
         </legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        <div className="mt-2 grid gap-2 @sm:grid-cols-3">
           {plans.map((p) => (
             <label
               key={p.name}
-              className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-transparent bg-brand-blue/8 px-4 py-3 transition-colors hover:bg-brand-blue/12 has-checked:bg-brand-blue has-checked:text-brand-white has-focus-visible:ring-2 has-focus-visible:ring-brand-blue sm:flex-col sm:items-start sm:gap-1"
+              className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-transparent bg-brand-blue/8 px-4 py-2 transition-colors hover:bg-brand-blue/12 has-checked:bg-brand-blue has-checked:text-brand-white has-focus-visible:ring-2 has-focus-visible:ring-brand-blue @sm:flex-wrap @sm:gap-x-1.5 @sm:gap-y-0 @sm:px-2.5"
             >
               <input type="radio" name="plan" value={p.name} className="size-4 accent-brand-lime" />
-              <span className="font-bold">{p.label}</span>
-              <span className="ml-auto whitespace-nowrap text-sm opacity-75 sm:ml-0">{p.price}</span>
+              <span className="font-bold @sm:text-[15px]">{p.label}</span>
+              <span className="ml-auto whitespace-nowrap text-sm opacity-75 @sm:ml-0 @sm:w-full">{p.price}</span>
             </label>
           ))}
         </div>
@@ -89,22 +92,10 @@ export function StartFreeForm({ plans, text }: { plans: { name: string; label: s
       </fieldset>
       <button
         type="submit"
-        className="cursor-pointer rounded-full bg-brand-red px-8 py-4 text-lg font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]"
+        className="cursor-pointer rounded-full bg-brand-red px-8 py-3 text-lg font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]"
       >
         {text.submit}
       </button>
-      {/* Stays in the page while empty so screen readers announce the message; -mt-5 cancels the form gap. */}
-      <div role="status" className="text-center text-sm empty:-mt-5">
-        {url && (
-          <div className="rounded-xl bg-brand-lime/20 p-4">
-            <p className="text-base font-bold">{text.sentTitle}</p>
-            <p className="mt-1">{text.sentNote}</p>
-            <a href={url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-bold text-brand-blue underline">
-              {text.reopen}
-            </a>
-          </div>
-        )}
-      </div>
     </form>
   );
 }
