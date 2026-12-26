@@ -261,7 +261,7 @@ export function HowItWorks({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <FinalCta t={t} />
+      <FinalCta lang={lang} />
     </main>
   );
 }
