@@ -162,7 +162,7 @@ export function FaqPage({ lang }: { lang: Lang }) {
         </section>
       ))}
 
-      <FinalCta t={t} lang={lang} />
+      <FinalCta lang={lang} />
     </main>
   );
 }

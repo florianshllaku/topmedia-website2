@@ -17,7 +17,7 @@ const core = [
   "The message to send with every offer",
 ];
 
-const plans = [
+export const plans = [
   {
     name: "Start",
     for: "For the agency sending its first branded offers.",
@@ -180,7 +180,7 @@ export function Pricing({ lang }: { lang: Lang }) {
         <FaqList items={pricingFaqs} t={t} className="mt-10" />
       </section>
 
-      <FinalCta t={t} lang={lang} />
+      <FinalCta lang={lang} />
     </main>
   );
 }

@@ -276,7 +276,7 @@ export function About({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <FinalCta t={t} lang={lang} />
+      <FinalCta lang={lang} />
     </main>
   );
 }

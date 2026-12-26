@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowRight, Check, UserRoundPen, Video } from "lucide-react";
 import { FaqList, topFaqs } from "@/components/faq";
 import { FinalCta } from "@/components/final-cta";
+import { AppMockup } from "@/components/ui/app-mockup";
 import { AnimatedFeatureCard } from "@/components/ui/feature-card-1";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { DownloadIcon } from "@/components/ui/download-icon";
@@ -179,7 +180,7 @@ export function Home({ lang }: { lang: Lang }) {
             {t("Most agencies tell. They type a hotel name, a price, and hit send. They have been doing it that way for years and they think that is enough. TopMedia makes you the agency that shows... with real hotel photos, live ratings, and an offer built for that one client... and showing is what closes bookings before the competitor even replies.")}
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-x-8">
-            <a href={lang === "sq" ? "/sq/start" : "/start"} className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
+            <a href={lang === "sq" ? "/sq/start-free" : "/start-free"} className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
               {t("Start For Free")}
             </a>
             <WhatsAppButton label={t("Write to Us on WhatsApp")} />
@@ -290,6 +291,13 @@ export function Home({ lang }: { lang: Lang }) {
           </p>
         </div>
       </section>
+      {/* The real app, on the white page between the solution and the benefits */}
+      <div id="app-preview" className="mt-16">
+        <AppMockup
+          desktopAlt={t("The TopMedia app on a computer: the offer form, the finished hotel offer and the message for the client")}
+          phoneAlt={t("The TopMedia app on a phone: the offer form with the hotel name and ratings filled in")}
+        />
+      </div>
       <section id="features" className="mt-10 py-14 text-brand-onyx">
         <h2 className="text-center text-3xl font-extrabold uppercase sm:text-4xl">{t("The offer that does the selling for you")}</h2>
         <p className="mx-auto mt-4 max-w-4xl text-center text-lg text-brand-onyx/80">
@@ -341,7 +349,7 @@ export function Home({ lang }: { lang: Lang }) {
           <ArrowRight aria-hidden size={18} className="transition-transform group-hover:translate-x-1" />
         </a>
       </section>
-      <FinalCta t={t} lang={lang} />
+      <FinalCta lang={lang} />
     </main>
   );
 }

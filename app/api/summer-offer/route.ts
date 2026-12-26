@@ -1,0 +1,64 @@
+import type { NextRequest } from "next/server";
+import { callApp, dailyCap, fail, refuse, usedOffers } from "@/lib/app-api";
+import { FREE_OFFERS, USED_COOKIE } from "@/lib/free-offers";
+
+// Makes one free Summer Offer through the TopMedia app's API.
+export const maxDuration = 120;
+
+// Only these fields are passed on, cut to a length the image can hold.
+// contact_footer is left out on purpose: it would print Ventura Travel's own phone numbers.
+const FIELDS: Record<string, number> = {
+  name: 60, hotel: 80, city: 60, flag: 30, people: 3, month: 12, day_start: 2, day_end: 2, price: 12,
+  room_type: 80, package_type: 80, hotel_color: 20, description: 280,
+  google_rating: 6, google_reviews: 12, booking_rating: 6, booking_reviews: 12, tripadvisor_rating: 6, tripadvisor_reviews: 12,
+  reviews_footer: 2, fetch_ratings: 2, badge_enabled: 2, badge_color: 20,
+};
+const MAX_PHOTO = 2 * 1024 * 1024;
+
+const count = dailyCap(FREE_OFFERS * 3);
+
+export async function POST(req: NextRequest) {
+  const refused = refuse(req);
+  if (refused) return refused;
+
+  const form = await req.formData().catch(() => null);
+  if (!form) return fail("invalid", 400);
+  const out = new FormData();
+  for (const [name, max] of Object.entries(FIELDS)) {
+    const value = form.get(name);
+    if (typeof value === "string" && value.trim()) out.set(name, value.trim().slice(0, max));
+  }
+  if (!out.get("name") || !out.get("hotel") || !out.get("city")) return fail("invalid", 400);
+  for (const s of form.getAll("services").slice(0, 5)) if (typeof s === "string") out.append("services", s.slice(0, 40));
+  for (let i = 1; i <= 4; i++) {
+    const photo = form.get(`image${i}`);
+    if (!(photo instanceof File) || !photo.size) continue;
+    if (photo.type !== "image/jpeg" || photo.size > MAX_PHOTO) return fail("photo", 400);
+    out.set(`image${i}`, photo, `photo${i}.jpg`);
+  }
+
+  // Counted before the render, so parallel requests can't slip past the cap.
+  const undo = count(req);
+  if (!undo) return fail("used_up", 429);
+
+  try {
+    const res = await callApp("summer_offer", { method: "POST", body: out });
+    if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) {
+      throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    }
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    return new Response(await res.arrayBuffer(), {
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "no-store",
+        // Not HttpOnly: the page reads it to show how many offers are left.
+        "Set-Cookie": `${USED_COOKIE}=${usedOffers(req) + 1}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`,
+      },
+    });
+  } catch (err) {
+    // A failed offer doesn't count.
+    undo();
+    console.error("Summer offer failed:", err);
+    return fail("failed", 502);
+  }
+}

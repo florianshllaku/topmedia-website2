@@ -1,11 +1,15 @@
-// Green WhatsApp button used in the hero and the footer (one place for the number and message).
+// The one place for the WhatsApp number.
+export const whatsappUrl = (message: string) =>
+  `https://api.whatsapp.com/send/?phone=38349453595&text=${encodeURIComponent(message)}`;
+
+// Green WhatsApp button used in the hero and the footer.
 export function WhatsAppButton({
   label = "Write to Us on WhatsApp",
   message = "Përshëndetje! Dua të informohem më shumë rreth TopMedia edhe si mund ti ndihmoj agjencionit tem.",
 }: { label?: string; message?: string }) {
   return (
     <a
-      href={`https://api.whatsapp.com/send/?phone=38349453595&text=${encodeURIComponent(message)}`}
+      href={whatsappUrl(message)}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center gap-2 whitespace-nowrap rounded-full bg-[#25d366] px-5 py-3 text-sm font-semibold text-white transition-[background-color,box-shadow] hover:bg-[#1ebe5b] hover:shadow-[0_0_30px_#25d366cc] focus-visible:shadow-[0_0_30px_#25d366cc] sm:px-8 sm:text-base"
