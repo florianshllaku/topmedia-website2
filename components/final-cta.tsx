@@ -1,7 +1,8 @@
 import Image from "next/image";
+import type { Lang } from "@/lib/i18n";
 
 // Final CTA, shared by the home and About pages: photo on the left, pitch on the right (stacked on phones).
-export function FinalCta({ t }: { t: (s: string) => string }) {
+export function FinalCta({ t, lang }: { t: (s: string) => string; lang: Lang }) {
   return (
     <section className="mt-20 grid overflow-hidden rounded-3xl border-2 border-brand-blue bg-brand-white text-brand-onyx md:grid-cols-[2fr_3fr]">
       <div className="relative min-h-80">
@@ -22,7 +23,7 @@ export function FinalCta({ t }: { t: (s: string) => string }) {
           {t("TopMedia takes 5 seconds. The next client you send to is already talking to 3 other agencies. Be the 1 that shows up differently.")}
         </p>
         <a
-          href="#contact"
+          href={lang === "sq" ? "/sq/start" : "/start"}
           className="w-fit whitespace-nowrap rounded-full bg-brand-red px-8 py-3 font-semibold text-brand-white transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]"
         >
           {t("Start For Free")}

@@ -179,7 +179,7 @@ export function Home({ lang }: { lang: Lang }) {
             {t("Most agencies tell. They type a hotel name, a price, and hit send. They have been doing it that way for years and they think that is enough. TopMedia makes you the agency that shows... with real hotel photos, live ratings, and an offer built for that one client... and showing is what closes bookings before the competitor even replies.")}
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-x-8">
-            <a href="#contact" className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
+            <a href={lang === "sq" ? "/sq/start" : "/start"} className="whitespace-nowrap rounded-full bg-brand-red px-5 py-3 text-sm font-semibold text-brand-white sm:px-8 sm:text-base transition-shadow hover:shadow-[0_0_30px_#db162fcc] focus-visible:shadow-[0_0_30px_#db162fcc] active:shadow-[0_0_40px_#db162f]">
               {t("Start For Free")}
             </a>
             <WhatsAppButton label={t("Write to Us on WhatsApp")} />
@@ -341,7 +341,7 @@ export function Home({ lang }: { lang: Lang }) {
           <ArrowRight aria-hidden size={18} className="transition-transform group-hover:translate-x-1" />
         </a>
       </section>
-      <FinalCta t={t} />
+      <FinalCta t={t} lang={lang} />
     </main>
   );
 }
