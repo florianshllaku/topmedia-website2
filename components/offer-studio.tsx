@@ -94,10 +94,13 @@ async function shrink(file: Blob): Promise<Photo> {
 }
 
 // `down` means the lookup itself failed, which is not the same as a hotel that has nothing.
+// `usedUp`: refused because the free offers (or today's lookups) are used up, not because anything is broken.
 async function lookUp(kind: "ratings" | "description" | "photos", query: Record<string, string>) {
   try {
     const res = await fetch(`/api/hotel/${kind}?${new URLSearchParams(query)}`);
-    return res.ok ? await res.json() : { down: true };
+    if (res.ok) return await res.json();
+    const code = await res.json().then((d) => d.error, () => "");
+    return { down: true, usedUp: code === "used_up" };
   } catch {
     return { down: true };
   }
@@ -129,6 +132,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
   // Rating sources the visitor switched off.
   const [off, setOff] = useState<Source[]>([]);
   const [ratingsNote, setRatingsNote] = useState<"" | "loading" | "done" | "none" | "down">("");
+  const [usedUp, setUsedUp] = useState(false);
   const [experience, setExperience] = useState("");
   const [language, setLanguage] = useState("sq");
   const [descriptionNote, setDescriptionNote] = useState<"" | "loading" | "done" | "none" | "down" | "hotel">("");
@@ -231,6 +235,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     const any = sources.some(([id]) => found[id]?.rating);
     // Not an answer about this hotel, so leaving the field again may retry.
     if (found.down) asked.current.ratings = "";
+    if (found.usedUp) setUsedUp(true);
     setRatingsNote(any ? "done" : found.down ? "down" : "none");
   }
 
@@ -241,8 +246,9 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     if (asked.current.description === key) return;
     asked.current.description = key;
     setDescriptionNote("loading");
-    const { description, down } = await lookUp("description", { hotel, city, audience, language: lang });
+    const { description, down, usedUp: refused } = await lookUp("description", { hotel, city, audience, language: lang });
     if (asked.current.description !== key) return;
+    if (refused) setUsedUp(true);
     if (description) setF((old) => ({ ...old, description }));
     else asked.current.description = "";
     setDescriptionNote(description ? "done" : down ? "down" : "none");
@@ -255,8 +261,9 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     if (asked.current.photos === trip) return;
     asked.current.photos = trip;
     setPool(null);
-    const { photos: found = [], down } = await lookUp("photos", { hotel, city });
+    const { photos: found = [], down, usedUp: refused } = await lookUp("photos", { hotel, city });
     if (asked.current.photos !== trip) return;
+    if (refused) setUsedUp(true);
     if (!found.length) asked.current.photos = "";
     setPoolDown(!!down);
     setPool(found);
@@ -455,7 +462,8 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     </Field>
   );
 
-  const unreachable = t("The hotel data can't be reached right now. Fill it in yourself, or try again later.");
+  const unreachable = usedUp ? t("You have used your free offers. Write to us and we continue together.")
+    : t("The hotel data can't be reached right now. Fill it in yourself, or try again later.");
   const locked = t("Unlocks with your TopMedia account");
 
   return (
@@ -566,7 +574,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
                         {text("hotel", "Hotel name", t("e.g. Hotel Riviera"), { required: true, maxLength: 80, onBlur: hotelTyped })}
                         <Note busy={ratingsNote === "loading"}>
                           {ratingsNote === "loading" ? t("Getting the ratings from Google, Booking.com and TripAdvisor...")
-                          : ratingsNote === "down" ? (reviews && !off.length ? t("Press Generate offer. TopMedia looks for the ratings and adds the ones it finds to your offer.") : unreachable)
+                          : ratingsNote === "down" ? (reviews && !off.length && !usedUp ? t("Press Generate offer. TopMedia looks for the ratings and adds the ones it finds to your offer.") : unreachable)
                           : ratingsNote === "none" ? t("No ratings found. Check the hotel name, or type them yourself.")
                           : ratingsNote === "done" ? sources.map(([id, label]) => (f[`${id}_rating`] ? `${label} ${f[`${id}_rating`]}${id === "booking" ? "/10" : "★"} (${f[`${id}_reviews`] || "?"})` : `${label} —`)).join(" · ")
                           : ""}
