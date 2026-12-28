@@ -9,7 +9,7 @@ import { Inter } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { whatsappUrl } from "@/components/ui/whatsapp-button";
-import { BADGES, FREE_OFFERS, LEAD_KEY, USED_COOKIE, detailedMessage, shortMessage, type Offer } from "@/lib/free-offers";
+import { BADGES, FREE_OFFERS, LEAD_ID_KEY, LEAD_KEY, USED_COOKIE, detailedMessage, shortMessage, type Offer } from "@/lib/free-offers";
 import { getT, type Lang } from "@/lib/i18n";
 
 // A working copy of the app's Create Offer page (templates/main/tabs/offer45.html in the TopMedia app), in the browser
@@ -351,6 +351,12 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     for (const s of picked) data.append("services", s);
     photos.forEach((p, i) => p && data.set(`image${i + 1}`, p.blob, `photo${i + 1}.jpg`));
     if (badge) data.set("badge_enabled", "on");
+    try {
+      const leadId = localStorage.getItem(LEAD_ID_KEY);
+      if (leadId) data.set("lead_id", leadId);
+    } catch {
+      // Storage is blocked: the offer is saved without its lead.
+    }
     const start = performance.now();
     try {
       if (reviews) {

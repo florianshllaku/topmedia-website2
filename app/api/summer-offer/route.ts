@@ -29,6 +29,10 @@ export async function POST(req: NextRequest) {
     if (typeof value === "string" && value.trim()) out.set(name, value.trim().slice(0, max));
   }
   if (!out.get("name") || !out.get("hotel") || !out.get("city")) return fail("invalid", 400);
+  // The app keeps a copy of every free offer, with the lead it belongs to (table leads_new_website_offers).
+  out.set("save_copy", "on");
+  const leadId = form.get("lead_id");
+  if (typeof leadId === "string" && /^\d{1,9}$/.test(leadId)) out.set("lead_id", leadId);
   for (const s of form.getAll("services").slice(0, 5)) if (typeof s === "string") out.append("services", s.slice(0, 40));
   for (let i = 1; i <= 4; i++) {
     const photo = form.get(`image${i}`);

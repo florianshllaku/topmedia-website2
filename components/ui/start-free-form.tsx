@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { LEAD_KEY } from "@/lib/free-offers";
+import { LEAD_ID_KEY, LEAD_KEY } from "@/lib/free-offers";
 
 type TextKey =
   | "title" | "name" | "agency" | "instagram" | "email" | "phone" | "nameHint" | "agencyHint" | "instagramHint" | "emailHint" | "optional" | "sticker" | "plan" | "planNote" | "submit";
@@ -10,12 +10,12 @@ type TextKey =
 const inputClass =
   "w-full rounded-2xl border-2 border-transparent bg-brand-blue/8 px-4 py-2 text-base outline-none transition-colors placeholder:text-brand-onyx/55 hover:bg-brand-blue/12 focus:border-brand-blue focus:bg-white";
 
-// Submitting goes straight to the offers page. The details stay in the visitor's browser and are added to the WhatsApp
-// message they send from there; nothing reaches us before that. To get every lead, POST the details from submit() to a route handler.
+// Submitting saves the lead (/api/leads, table leads_new_website) and opens the offers page. The details also stay in the
+// visitor's browser and are added to the WhatsApp message they send from there.
 export function StartFreeForm({ next, plans, text }: { next: string; plans: { name: string; label: string; price: string }[]; text: Record<TextKey, string> }) {
   const router = useRouter();
 
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const get = (key: string) => String(data.get(key) ?? "").trim();
@@ -29,8 +29,17 @@ export function StartFreeForm({ next, plans, text }: { next: string; plans: { na
       ["Emaili", get("email")],
       ["Plani", get("plan")],
     ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
+    // Waits a few seconds at most: a slow or failed save must not keep the visitor from the offers page (the route logs it).
+    const saved = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...Object.fromEntries(["name", "agency", "phone", "email", "instagram", "plan", "website"].map((k) => [k, get(k)])), lang: next.startsWith("/sq") ? "sq" : "en" }),
+      signal: AbortSignal.timeout(8000),
+    }).then((res) => res.json()).catch(() => ({}));
     try {
       localStorage.setItem(LEAD_KEY, details.join("\n"));
+      if (saved.id) localStorage.setItem(LEAD_ID_KEY, String(saved.id));
+      else localStorage.removeItem(LEAD_ID_KEY);
     } catch {
       // Storage is blocked: the offers page opens anyway.
     }

@@ -3,6 +3,8 @@ export const FREE_OFFERS = 6;
 export const USED_COOKIE = "tm_offers_used";
 // Set by the Start For Free form: the visitor's details, one per line. The offers page needs it to open.
 export const LEAD_KEY = "tm-lead-sq";
+// The lead's id in the app's database, so each offer made is saved with its lead.
+export const LEAD_ID_KEY = "tm-lead-id";
 
 export type Offer = {
   name: string; hotel: string; city: string; flag: string; people: string; month: string; day_start: string; day_end: string;

@@ -20,10 +20,10 @@ export function refuse(req: NextRequest) {
   return null;
 }
 
-export const callApp = (path: string, init: RequestInit = {}) =>
+export const callApp = (path: string, init: RequestInit & { headers?: Record<string, string> } = {}) =>
   fetch(`${process.env.VT_API_URL || "https://app.topmedia.wtf"}/api/ventura/${path}`, {
     ...init,
-    headers: { "X-API-Key": process.env.VT_API_KEY ?? "" },
+    headers: { ...init.headers, "X-API-Key": process.env.VT_API_KEY ?? "" },
     signal: AbortSignal.timeout(110_000),
   });
 
