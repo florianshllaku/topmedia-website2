@@ -154,6 +154,8 @@ export function OfferStudio({ lang }: { lang: Lang }) {
   // Ratings the visitor typed; a lookup never replaces them.
   const typed = useRef(new Set<Source>());
   const lastTrip = useRef("");
+  // The ratings lookup still running, so Generate can wait for it instead of having the app look them up again.
+  const ratingsLookup = useRef<ReturnType<typeof lookUp> | null>(null);
 
   // This page comes after the form.
   useEffect(() => {
@@ -221,7 +223,9 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     // The previous hotel's ratings go away at once.
     fill({});
     setRatingsNote("loading");
-    const found = await lookUp("ratings", { hotel, city });
+    const lookup = lookUp("ratings", { hotel, city });
+    ratingsLookup.current = lookup;
+    const found = await lookup;
     if (asked.current.ratings !== trip) return;
     fill(found);
     const any = sources.some(([id]) => found[id]?.rating);
@@ -340,15 +344,26 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     for (const s of picked) data.append("services", s);
     photos.forEach((p, i) => p && data.set(`image${i + 1}`, p.blob, `photo${i + 1}.jpg`));
     if (badge) data.set("badge_enabled", "on");
-    if (reviews) {
-      data.set("reviews_footer", "on");
-      // The form has no answer about the ratings (still loading, or the lookup is down): the app looks up the empty ones itself.
-      // Not when a source is unchecked, because the app can't be told to skip it.
-      if (ratingsNote !== "done" && ratingsNote !== "none" && !off.length) data.set("fetch_ratings", "on");
-    }
-
     const start = performance.now();
     try {
+      if (reviews) {
+        data.set("reviews_footer", "on");
+        let note = ratingsNote;
+        // Still loading: wait for that lookup, which is already part done, rather than having the app start a new one.
+        if (note === "loading" && ratingsLookup.current) {
+          const found = await ratingsLookup.current;
+          for (const [id] of sources) {
+            if (typed.current.has(id) || off.includes(id) || !found[id]?.rating) continue;
+            data.set(`${id}_rating`, String(found[id].rating));
+            data.set(`${id}_reviews`, String(found[id].reviews ?? ""));
+          }
+          note = found.down ? "down" : "done";
+        }
+        // No answer about the ratings (the lookup is down): the app looks up the empty ones itself.
+        // Not when a source is unchecked, because the app can't be told to skip it.
+        if (note !== "done" && note !== "none" && !off.length) data.set("fetch_ratings", "on");
+      }
+
       const res = await fetch("/api/summer-offer", { method: "POST", body: data });
       if (!res.ok) {
         const code = await res.json().then((d) => d.error, () => "");

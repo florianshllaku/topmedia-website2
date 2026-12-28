@@ -53,15 +53,16 @@ export function StartFreeForm({ next, plans, text }: { next: string; plans: { na
     <form
       method="post"
       onSubmit={submit}
-      className="flex w-full flex-col justify-center gap-4 bg-white lg:justify-between px-5 py-10 text-brand-onyx sm:p-14"
+      className="flex w-full flex-col justify-center gap-4 bg-white lg:gap-[1.6svh] px-5 py-10 text-brand-onyx sm:p-14 lg:py-[3.5svh]"
     >
       <span className="w-fit rotate-3 rounded-full bg-brand-lime px-5 py-2 font-[family-name:var(--font-titan)] text-lg shadow-[4px_4px_0_#0f0f0f]">
         {text.sticker}
       </span>
       <h2 className="text-2xl uppercase sm:text-3xl">{text.title}</h2>
-      <div className="flex flex-col gap-3">
+      {/* two columns on desktop so the form fits the window; the last field spans both */}
+      <div className="grid gap-3 lg:grid-cols-2">
         {fields.map(({ label, ...field }) => (
-          <label key={field.name} className="flex flex-col gap-1 text-sm font-bold">
+          <label key={field.name} className="flex flex-col gap-1 text-sm font-bold lg:last:col-span-2">
             <span>
               {label}
               {!field.required && optional}

@@ -103,7 +103,7 @@ Caption:
 
 > Klienti juaj ka 4 biseda të hapura. 4 agjencione. Të njëjtat hotele. Të njëjtat çmime.Tre prej tyre i tregojnë një listë.Një ia shfaq udhëtimin: hotelin ku do të zgjohet, pishinën, pamjen, çka thonë të tjerët që kanë qenë aty.E dini cilin do ta zgjedhë.Pyetja e vetme është: cili jeni ju? 👇#agjencioniturist #prishtina #topmedia
 
-**Post 3 · Fri 8 Jan · Carousel (5 slides) · A + B + C**
+**Post 3 · Fri 8 Jan · Carousel (5 slides) · A + B + C** · ✅ DONE
 *For:* what TopMedia is, in one swipe.
 
 1. A: *Çka është TopMedia?*
