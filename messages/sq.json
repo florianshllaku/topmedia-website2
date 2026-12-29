@@ -400,7 +400,7 @@
   "See the plans": "Shiko planet",
   "Client name": "Emri i klientit",
   "City": "Qyteti",
-  "6 offer generations": "6 gjenerime ofertash",
+  "6 offer generations with your agency logo": "6 gjenerime ofertash me logon e agjencisë suaj",
   "“Trips deserve more than just one line of text.”": "“Udhëtimet meritojnë më shumë se vetëm një rresht tekst.”",
   "Tell us about your agency": "Na tregoni për agjencionin tuaj",
   "Phone number": "Numri i telefonit",
@@ -529,5 +529,7 @@
   "Another hotel is a new offer. Press + to start it.": "Një hotel tjetër është ofertë e re. Shtypni + për ta nisur.",
   "Your free offers are used, so this offer's hotel and city can't change.": "Ofertat falas janë përdorur, ndaj hoteli dhe qyteti i kësaj oferte nuk mund të ndryshojnë.",
   "Generate again": "Gjenero përsëri",
-  "Free: it doesn't count as a new offer.": "Falas: nuk llogaritet si ofertë e re."
+  "Free: it doesn't count as a new offer.": "Falas: nuk llogaritet si ofertë e re.",
+  "No credit card needed": "Pa kartelë krediti",
+  "Ready for WhatsApp or Instagram in 5 seconds": "Gati për WhatsApp ose Instagram në 5 sekonda"
 }

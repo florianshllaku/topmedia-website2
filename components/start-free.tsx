@@ -5,9 +5,10 @@ import { StartFreeForm } from "@/components/ui/start-free-form";
 import { getT, type Lang } from "@/lib/i18n";
 
 const included = [
-  "6 offer generations",
+  "6 offer generations with your agency logo",
   "Real hotel photos, live ratings and an AI description",
-  "Ready for WhatsApp in 5 seconds",
+  "Ready for WhatsApp or Instagram in 5 seconds",
+  "No credit card needed",
 ];
 
 // The Start For Free page: the 6 free offers on blue on the left (same slanted edge as the other heroes), the form filling the right half (stacked on phones).
