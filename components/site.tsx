@@ -30,8 +30,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes the share images (opengraph-image.jpg, a screenshot of the top of each page) full addresses.
+  metadataBase: new URL("https://topmedia.wtf"),
   title: "TopMedia",
   description: "TopMedia",
+  twitter: { card: "summary_large_image" },
 };
 
 // Paths are English; the Albanian site puts /sq in front. "#x" links are sections of the home page.
