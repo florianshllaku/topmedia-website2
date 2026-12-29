@@ -66,6 +66,8 @@ const loaderTexts = ["Designing the offer...", "Adding the photos...", "Placing 
 const empty = {
   city: "", flag: "", hotel: "", name: "", people: "", month: "", day_start: "", day_end: "", price: "", room_type: "", package_type: "",
   description: "", hotel_color: "white", badge_color: "green",
+  // Empty keeps the artwork's own gradient behind the client details.
+  info_bg: "",
   google_rating: "", google_reviews: "", booking_rating: "", booking_reviews: "", tripadvisor_rating: "", tripadvisor_reviews: "",
 };
 type Fields = typeof empty;
@@ -80,15 +82,16 @@ type Form = {
 type Result = Offer & { blob: Blob; url: string; form: Form };
 
 // Phone photos are far bigger than the image needs, and the host refuses uploads over 4.5 MB: shrink to a 1400px JPEG.
-async function shrink(file: Blob): Promise<Photo> {
+// Logos go as an 800px PNG instead, so their transparent background stays.
+async function shrink(file: Blob, type = "image/jpeg", max = 1400): Promise<Photo> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, 0.85));
   if (!blob) throw new Error("not an image");
   return { blob, url: URL.createObjectURL(blob) };
 }
@@ -143,6 +146,8 @@ export function OfferStudio({ lang }: { lang: Lang }) {
   // "Fotot e Zgjedhura": the photos picked from Booking.com, ready to drop on any place.
   const [tray, setTray] = useState<NonNullable<Photo>[]>([]);
   const [badge, setBadge] = useState(false);
+  // The agency's logo stays for every offer, so "+" (another hotel) keeps it.
+  const [logo, setLogo] = useState<Photo>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [seconds, setSeconds] = useState("");
@@ -189,6 +194,16 @@ export function OfferStudio({ lang }: { lang: Lang }) {
       setPhotos((old) => old.map((p, n) => (n === i ? photo : p)));
     } catch {
       setError(t("This photo can't be opened. Try a JPG or PNG."));
+    }
+  }
+
+  async function pickLogo(file: Blob | undefined) {
+    if (!file) return;
+    setError("");
+    try {
+      setLogo(await shrink(file, "image/png", 800));
+    } catch {
+      setError(t("This logo can't be opened. Try a PNG or JPG."));
     }
   }
 
@@ -351,6 +366,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     for (const s of picked) data.append("services", s);
     photos.forEach((p, i) => p && data.set(`image${i + 1}`, p.blob, `photo${i + 1}.jpg`));
     if (badge) data.set("badge_enabled", "on");
+    if (logo) data.set("logo", logo.blob, "logo.png");
     try {
       const leadId = localStorage.getItem(LEAD_ID_KEY);
       if (leadId) data.set("lead_id", leadId);
@@ -550,6 +566,39 @@ export function OfferStudio({ lang }: { lang: Lang }) {
                         </Field>
                       </div>
                       <span aria-hidden className="flex h-[26px] items-center rounded-[9px] bg-[#2ea043] px-[13px] text-xs font-semibold text-white">+</span>
+                    </div>
+                  </Section>
+
+                  <Section title={t("Your agency logo")}>
+                    <div className="flex items-center gap-3">
+                      <label
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => { e.preventDefault(); pickLogo(e.dataTransfer.files[0]); }}
+                        className={`relative flex h-[72px] w-36 shrink-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border-[1.5px] bg-[#1f2a44] px-2 text-[10.5px] font-semibold text-white/70 transition-colors hover:border-[#123abc] has-focus-visible:ring-2 has-focus-visible:ring-[#123abc]/50 ${logo ? "border-[#123abc]" : "border-dashed border-black/14"}`}
+                      >
+                        {/* Emptied after each pick, so choosing the same file again still counts. */}
+                        <input type="file" accept="image/*" aria-label={t("Upload your logo")} onChange={(e) => { pickLogo(e.target.files?.[0]); e.target.value = ""; }} className="sr-only" />
+                        {logo ? <img src={logo.url} alt={t("Your logo")} className="max-h-full max-w-full object-contain p-2" /> : <><ImageIcon className="size-4 shrink-0 opacity-60" strokeWidth={1.5} />{t("Upload your logo")}</>}
+                      </label>
+                      {logo && (
+                        <button type="button" onClick={() => setLogo(null)} className="cursor-pointer text-xs font-semibold text-[#6a6a82] underline">
+                          {t("Remove logo")}
+                        </button>
+                      )}
+                      <p className="text-[11px] leading-snug text-[#6a6a82]">{t("A white logo on a transparent background (PNG) looks best on the photo.")}</p>
+                    </div>
+                    <div className="mt-3">
+                      <Field label={t("Color behind the client details")}>
+                        <div className="flex items-center gap-2">
+                          <input type="color" aria-label={t("Pick a color")} value={/^#[0-9a-f]{6}$/i.test(f.info_bg) ? f.info_bg : "#0d47a1"} onChange={(e) => set("info_bg")(e.target.value)} className="h-[34px] w-11 shrink-0 cursor-pointer rounded-md border border-black/14 bg-white p-0.5" />
+                          <input placeholder="#0d47a1" maxLength={7} spellCheck={false} value={f.info_bg} onChange={(e) => set("info_bg")(e.target.value.trim())} className={`${input} font-mono uppercase`} />
+                          {f.info_bg && (
+                            <button type="button" onClick={() => set("info_bg")("")} className="shrink-0 cursor-pointer text-xs font-semibold text-[#6a6a82] underline">
+                              {t("Use the gradient")}
+                            </button>
+                          )}
+                        </div>
+                      </Field>
                     </div>
                   </Section>
 

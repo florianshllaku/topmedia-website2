@@ -11,7 +11,7 @@ const FIELDS: Record<string, number> = {
   name: 60, hotel: 80, city: 60, flag: 30, people: 3, month: 12, day_start: 2, day_end: 2, price: 12,
   room_type: 80, package_type: 80, hotel_color: 20, description: 280,
   google_rating: 6, google_reviews: 12, booking_rating: 6, booking_reviews: 12, tripadvisor_rating: 6, tripadvisor_reviews: 12,
-  reviews_footer: 2, fetch_ratings: 2, badge_enabled: 2, badge_color: 20,
+  reviews_footer: 2, fetch_ratings: 2, badge_enabled: 2, badge_color: 20, info_bg: 7,
 };
 const MAX_PHOTO = 2 * 1024 * 1024;
 
@@ -31,6 +31,8 @@ export async function POST(req: NextRequest) {
   if (!out.get("name") || !out.get("hotel") || !out.get("city")) return fail("invalid", 400);
   // The app keeps a copy of every free offer, with the lead it belongs to (table leads_new_website_offers).
   out.set("save_copy", "on");
+  // The website's offers get a black wash over the header photo instead of the app's brand blue.
+  out.set("header_tint", "000000");
   const leadId = form.get("lead_id");
   if (typeof leadId === "string" && /^\d{1,9}$/.test(leadId)) out.set("lead_id", leadId);
   for (const s of form.getAll("services").slice(0, 5)) if (typeof s === "string") out.append("services", s.slice(0, 40));
@@ -39,6 +41,12 @@ export async function POST(req: NextRequest) {
     if (!(photo instanceof File) || !photo.size) continue;
     if (photo.type !== "image/jpeg" || photo.size > MAX_PHOTO) return fail("photo", 400);
     out.set(`image${i}`, photo, `photo${i}.jpg`);
+  }
+  // The agency's own logo, drawn where the Ventura logo sits. The page sends it as a PNG to keep its transparency.
+  const logo = form.get("logo");
+  if (logo instanceof File && logo.size) {
+    if (logo.type !== "image/png" || logo.size > MAX_PHOTO) return fail("photo", 400);
+    out.set("logo", logo, "logo.png");
   }
 
   // Counted before the render, so parallel requests can't slip past the cap.

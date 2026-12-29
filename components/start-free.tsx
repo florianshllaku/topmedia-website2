@@ -5,10 +5,9 @@ import { StartFreeForm } from "@/components/ui/start-free-form";
 import { getT, type Lang } from "@/lib/i18n";
 
 const included = [
-  "6 offers with your agency logo",
+  "6 offer generations",
   "Real hotel photos, live ratings and an AI description",
   "Ready for WhatsApp in 5 seconds",
-  "No credit card. No designer.",
 ];
 
 // The Start For Free page: the 6 free offers on blue on the left (same slanted edge as the other heroes), the form filling the right half (stacked on phones).
@@ -24,8 +23,9 @@ export function StartFree({ lang }: { lang: Lang }) {
             {t("Start For Free")}
           </span>
           <h1 className="text-balance text-4xl uppercase leading-tight [text-shadow:0_0_20px_rgb(242_243_244/0.5)] sm:whitespace-pre-line sm:text-[min(7.8cqw,3.75rem)]">
-            {t("Start free.\nSend your first branded offer today.")}
+            {t("Stop telling.\nStart showing.")}
           </h1>
+          <p className="text-xl font-semibold sm:text-2xl">{t("Your first branded offer, free, in 5 seconds.")}</p>
           <ul className="flex flex-col gap-3 text-lg lg:gap-[1.2svh]">
             {included.map((line) => (
               <li key={line} className="flex items-start gap-3">
