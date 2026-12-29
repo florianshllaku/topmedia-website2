@@ -80,7 +80,8 @@ type Photo = { blob: Blob; url: string; source?: string } | null;
 type Form = {
   f: Fields; picked: string[]; photos: Photo[]; tray: NonNullable<Photo>[]; reviews: boolean; badge: boolean; off: Source[]; experience: string; language: string;
 };
-type Result = Offer & { blob: Blob; url: string; form: Form };
+// `token`: the server's proof that this offer was counted, so redrawing it is free.
+type Result = Offer & { blob: Blob; url: string; form: Form; token: string };
 
 // Phone photos are far bigger than the image needs, and the host refuses uploads over 4.5 MB: shrink to a 1400px JPEG.
 // Logos go as an 800px PNG instead, so their transparent background stays.
@@ -154,6 +155,8 @@ export function OfferStudio({ lang }: { lang: Lang }) {
   const [seconds, setSeconds] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [current, setCurrent] = useState(0);
+  // A new offer (counts on its first Generate) or the current one being redrawn (free). Only "+" starts a new one.
+  const [fresh, setFresh] = useState(true);
   const [long, setLong] = useState(false);
   const [copied, setCopied] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
@@ -313,6 +316,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
 
   // The "+" of the strip: another hotel for the same client, so the client, the dates and the city stay.
   function newOffer() {
+    setFresh(true);
     setF({ ...f, hotel: "", price: "", room_type: "", package_type: "", description: "", ...noRatings });
     setPhotos([null, null, null, null]);
     setTray([]);
@@ -328,6 +332,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
   function openOffer(i: number) {
     const { form } = results[i];
     setCurrent(i);
+    setFresh(false);
     setF(form.f);
     setPicked(form.picked);
     setPhotos(form.photos);
@@ -349,12 +354,19 @@ export function OfferStudio({ lang }: { lang: Lang }) {
   function removeOffer(i: number) {
     if (!window.confirm(t("Remove this offer? It can't be brought back."))) return;
     setResults(results.filter((_, n) => n !== i));
+    // The form still holds the removed offer: making it again counts as a new one.
+    if (i === current) setFresh(true);
     setCurrent(Math.max(0, i < current || current === results.length - 1 ? current - 1 : current));
   }
 
   async function generate(e: FormEvent) {
     e.preventDefault();
-    if (busy || !left) return;
+    const editing = fresh ? undefined : results[current];
+    if (busy || (!editing && !left)) return;
+    // A redraw is free only for the same hotel, or the 6 free offers would have no end.
+    if (editing && `${hotel}|${city}`.toLowerCase() !== `${editing.hotel}|${editing.city}`.toLowerCase()) {
+      return setError(left ? t("Another hotel is a new offer. Press + to start it.") : t("Your free offers are used, so this offer's hotel and city can't change."));
+    }
     setBusy(true);
     setError("");
     setSeconds("");
@@ -400,6 +412,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
         if (note !== "done" && note !== "none" && !off.length) data.set("fetch_ratings", "on");
       }
 
+      if (editing) data.set("offer_token", editing.token);
       const res = await fetch("/api/summer-offer", { method: "POST", body: data });
       if (!res.ok) {
         const code = await res.json().then((d) => d.error, () => "");
@@ -411,8 +424,14 @@ export function OfferStudio({ lang }: { lang: Lang }) {
         return;
       }
       const blob = await res.blob();
-      setResults([...results, { ...f, name: f.name.trim(), city: f.city.trim(), hotel: f.hotel.trim(), badge: badge ? f.badge_color : "", blob, url: URL.createObjectURL(blob), form: { f, picked, photos, tray, reviews, badge, off, experience, language } }]);
-      setCurrent(results.length);
+      const made = { ...f, name: f.name.trim(), city: f.city.trim(), hotel: f.hotel.trim(), badge: badge ? f.badge_color : "", blob, url: URL.createObjectURL(blob), form: { f, picked, photos, tray, reviews, badge, off, experience, language }, token: res.headers.get("X-Offer-Token") ?? "" };
+      if (editing) {
+        setResults(results.map((r, n) => (n === current ? made : r)));
+      } else {
+        setResults([...results, made]);
+        setCurrent(results.length);
+      }
+      setFresh(false);
       setSeconds(((performance.now() - start) / 1000).toFixed(1));
     } catch {
       setError(t("No connection. Check your internet and try again."));
@@ -786,12 +805,13 @@ export function OfferStudio({ lang }: { lang: Lang }) {
                 </fieldset>
 
                 <div className="flex flex-wrap items-center gap-2.5 border-t border-black/8 bg-[#f4f5f9] px-4 py-4 sm:px-6">
-                  {left ? (
+                  {left || !fresh ? (
                     <>
                       <button type="submit" disabled={busy} className={`${button} h-[38px] px-[18px]`}>
                         <Zap className="size-3.5" strokeWidth={2.5} />
-                        {t("Generate offer")}
+                        {t(fresh ? "Generate offer" : "Generate again")}
                       </button>
+                      {!fresh && !seconds && <span className="text-xs text-[#6a6a82]">{t("Free: it doesn't count as a new offer.")}</span>}
                       {seconds && <span className="text-xs text-[#123abc]">✓ {t("Done!")} <b className="text-[#2ea043]">{seconds}s</b></span>}
                     </>
                   ) : (
@@ -826,7 +846,7 @@ export function OfferStudio({ lang }: { lang: Lang }) {
                     <div className="flex shrink-0 gap-2.5 overflow-x-auto border-t border-black/8 px-4 py-2.5">
                       {results.map((r, i) => (
                         <div key={r.url} className="relative shrink-0">
-                          <button type="button" disabled={busy} onClick={() => openOffer(i)} aria-label={`${t("Offer")} ${i + 1}: ${r.hotel}`} aria-pressed={i === current} className={`block size-[52px] cursor-pointer overflow-hidden rounded-md border-2 ${i === current ? "border-[#123abc]" : "border-transparent"}`}>
+                          <button type="button" disabled={busy} onClick={() => openOffer(i)} aria-label={`${t("Offer")} ${i + 1}: ${r.hotel}`} aria-pressed={i === current && !fresh} className={`block size-[52px] cursor-pointer overflow-hidden rounded-md border-2 ${i === current && !fresh ? "border-[#123abc]" : "border-transparent"}`}>
                             <img src={r.url} alt="" className="size-full object-cover" />
                           </button>
                           <button type="button" disabled={busy} onClick={() => removeOffer(i)} aria-label={`${t("Remove offer")} ${i + 1}`} className="absolute -top-1.5 -left-1.5 flex size-[18px] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-white bg-black text-white">

@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { callApp, dailyCap, fail, refuse, usedOffers } from "@/lib/app-api";
 import { FREE_OFFERS, USED_COOKIE } from "@/lib/free-offers";
@@ -16,14 +17,23 @@ const FIELDS: Record<string, number> = {
 };
 const MAX_PHOTO = 2 * 1024 * 1024;
 
-const count = dailyCap(FREE_OFFERS * 3);
+// Every render, redraws included, costs the app work: room for each offer to be redrawn a few times.
+const count = dailyCap(FREE_OFFERS * 6);
+
+// Proof that an offer for this hotel was already counted. Redrawing it (new colors, photos, text) with the proof is free;
+// another hotel needs a new offer, which the "+" on the page starts.
+const offerToken = (hotel: string, city: string) =>
+  createHmac("sha256", process.env.VT_API_KEY ?? "").update(`free-offer|${hotel.toLowerCase()}|${city.toLowerCase()}`).digest("base64url");
+const sameToken = (a: unknown, b: string) => typeof a === "string" && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export async function POST(req: NextRequest) {
-  const refused = refuse(req);
-  if (refused) return refused;
-
   const form = await req.formData().catch(() => null);
   if (!form) return fail("invalid", 400);
+  const field = (name: string) => String(form.get(name) ?? "").trim().slice(0, FIELDS[name]);
+  const token = offerToken(field("hotel"), field("city"));
+  const again = sameToken(form.get("offer_token"), token);
+  const refused = refuse(req, again);
+  if (refused) return refused;
   const out = new FormData();
   for (const [name, max] of Object.entries(FIELDS)) {
     const value = form.get(name);
@@ -60,14 +70,10 @@ export async function POST(req: NextRequest) {
       throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
     }
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-    return new Response(await res.arrayBuffer(), {
-      headers: {
-        "Content-Type": "image/jpeg",
-        "Cache-Control": "no-store",
-        // Not HttpOnly: the page reads it to show how many offers are left.
-        "Set-Cookie": `${USED_COOKIE}=${usedOffers(req) + 1}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`,
-      },
-    });
+    const headers = new Headers({ "Content-Type": "image/jpeg", "Cache-Control": "no-store", "X-Offer-Token": token });
+    // Not HttpOnly: the page reads it to show how many offers are left. A redraw doesn't count.
+    if (!again) headers.set("Set-Cookie", `${USED_COOKIE}=${usedOffers(req) + 1}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`);
+    return new Response(await res.arrayBuffer(), { headers });
   } catch (err) {
     // A failed offer doesn't count.
     undo();

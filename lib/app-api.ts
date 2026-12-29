@@ -7,12 +7,12 @@ export const fail = (error: string, status: number) => Response.json({ error }, 
 
 export const usedOffers = (req: NextRequest) => Math.max(0, Number(req.cookies.get(USED_COOKIE)?.value) || 0);
 
-// Why this request may not go on, or null.
-export function refuse(req: NextRequest) {
+// Why this request may not go on, or null. `again`: it redraws an offer that was already counted, so used-up offers don't stop it.
+export function refuse(req: NextRequest, again = false) {
   // Other websites may not use these routes from their visitors' browsers.
   const origin = req.headers.get("origin");
   if (req.headers.get("sec-fetch-site") === "cross-site" || (origin && URL.parse(origin)?.host !== req.headers.get("host"))) return fail("forbidden", 403);
-  if (usedOffers(req) >= FREE_OFFERS) return fail("used_up", 429);
+  if (!again && usedOffers(req) >= FREE_OFFERS) return fail("used_up", 429);
   if (!process.env.VT_API_KEY) {
     console.error("VT_API_KEY is not set");
     return fail("unavailable", 503);

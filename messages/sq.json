@@ -525,5 +525,9 @@
   "Pick a color": "Zgjidhni një ngjyrë",
   "Use the gradient": "Përdor gradientin",
   "Icon color": "Ngjyra e ikonave",
-  "Original color": "Ngjyra origjinale"
+  "Original color": "Ngjyra origjinale",
+  "Another hotel is a new offer. Press + to start it.": "Një hotel tjetër është ofertë e re. Shtypni + për ta nisur.",
+  "Your free offers are used, so this offer's hotel and city can't change.": "Ofertat falas janë përdorur, ndaj hoteli dhe qyteti i kësaj oferte nuk mund të ndryshojnë.",
+  "Generate again": "Gjenero përsëri",
+  "Free: it doesn't count as a new offer.": "Falas: nuk llogaritet si ofertë e re."
 }
