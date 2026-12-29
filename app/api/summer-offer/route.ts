@@ -11,7 +11,8 @@ const FIELDS: Record<string, number> = {
   name: 60, hotel: 80, city: 60, flag: 30, people: 3, month: 12, day_start: 2, day_end: 2, price: 12,
   room_type: 80, package_type: 80, hotel_color: 20, description: 280,
   google_rating: 6, google_reviews: 12, booking_rating: 6, booking_reviews: 12, tripadvisor_rating: 6, tripadvisor_reviews: 12,
-  reviews_footer: 2, fetch_ratings: 2, badge_enabled: 2, badge_color: 20, info_bg: 7,
+  reviews_footer: 2, fetch_ratings: 2, badge_enabled: 2, badge_color: 20,
+  info_bg: 7, info_text: 7, icon_color: 7, circle_color: 7, circle_text: 7,
 };
 const MAX_PHOTO = 2 * 1024 * 1024;
 

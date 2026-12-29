@@ -66,8 +66,9 @@ const loaderTexts = ["Designing the offer...", "Adding the photos...", "Placing 
 const empty = {
   city: "", flag: "", hotel: "", name: "", people: "", month: "", day_start: "", day_end: "", price: "", room_type: "", package_type: "",
   description: "", hotel_color: "white", badge_color: "green",
-  // Empty keeps the artwork's own gradient behind the client details.
-  info_bg: "",
+  // Empty keeps the artwork's own look: its gradient, blue icons and green price circle.
+  // The text on them (black or white) is picked from these colors when the offer is made.
+  info_bg: "", icon_color: "",
   google_rating: "", google_reviews: "", booking_rating: "", booking_reviews: "", tripadvisor_rating: "", tripadvisor_reviews: "",
 };
 type Fields = typeof empty;
@@ -367,6 +368,12 @@ export function OfferStudio({ lang }: { lang: Lang }) {
     photos.forEach((p, i) => p && data.set(`image${i + 1}`, p.blob, `photo${i + 1}.jpg`));
     if (badge) data.set("badge_enabled", "on");
     if (logo) data.set("logo", logo.blob, "logo.png");
+    // Without a chosen color the artwork's own look stays: white details on the gradient, black price on the green circle.
+    // The price circle is a lighter or darker shade of the details color, so the two read as one.
+    const circle = shade(f.info_bg);
+    data.set("info_text", textOn(f.info_bg, "#ffffff"));
+    if (circle) data.set("circle_color", circle);
+    data.set("circle_text", textOn(circle, "#000000"));
     try {
       const leadId = localStorage.getItem(LEAD_ID_KEY);
       if (leadId) data.set("lead_id", leadId);
@@ -587,18 +594,9 @@ export function OfferStudio({ lang }: { lang: Lang }) {
                       )}
                       <p className="text-[11px] leading-snug text-[#6a6a82]">{t("A white logo on a transparent background (PNG) looks best on the photo.")}</p>
                     </div>
-                    <div className="mt-3">
-                      <Field label={t("Color behind the client details")}>
-                        <div className="flex items-center gap-2">
-                          <input type="color" aria-label={t("Pick a color")} value={/^#[0-9a-f]{6}$/i.test(f.info_bg) ? f.info_bg : "#0d47a1"} onChange={(e) => set("info_bg")(e.target.value)} className="h-[34px] w-11 shrink-0 cursor-pointer rounded-md border border-black/14 bg-white p-0.5" />
-                          <input placeholder="#0d47a1" maxLength={7} spellCheck={false} value={f.info_bg} onChange={(e) => set("info_bg")(e.target.value.trim())} className={`${input} font-mono uppercase`} />
-                          {f.info_bg && (
-                            <button type="button" onClick={() => set("info_bg")("")} className="shrink-0 cursor-pointer text-xs font-semibold text-[#6a6a82] underline">
-                              {t("Use the gradient")}
-                            </button>
-                          )}
-                        </div>
-                      </Field>
+                    <div className="mt-3 grid grid-cols-2 gap-2.5">
+                      <ColorField label={t("Color behind the client details")} value={f.info_bg} onChange={set("info_bg")} fallback="#0d47a1" reset={t("Use the gradient")} pick={t("Pick a color")} />
+                      <ColorField label={t("Icon color")} value={f.icon_color} onChange={set("icon_color")} fallback="#0d65c9" reset={t("Original color")} pick={t("Pick a color")} />
                     </div>
                   </Section>
 
@@ -990,6 +988,47 @@ function Toggle({ checked, onChange, label, locked }: { checked: boolean; onChan
 }
 
 // The app's pill switch. An option is [value, what it shows, its name when it only shows an emoji].
+// Black or white, whichever has more contrast on the hex color `bg` (WCAG); `fallback` when `bg` isn't a color.
+function textOn(bg: string, fallback: string) {
+  const hex = bg.replace(/^#/, "");
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return fallback;
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  // Black and white contrast the same at a luminance of about 0.179.
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#000000" : "#ffffff";
+}
+
+// The same color 35% toward white (on a dark color) or black (on a light one); "" when `bg` isn't a color.
+function shade(bg: string) {
+  const hex = bg.replace(/^#/, "");
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return "";
+  const to = textOn(hex, "") === "#ffffff" ? 255 : 0;
+  return "#" + [0, 2, 4].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16);
+    return Math.round(c + (to - c) * 0.35).toString(16).padStart(2, "0");
+  }).join("");
+}
+
+// A color as a hex code: picked from the swatch or typed. Empty means the artwork's own color.
+function ColorField({ label, value, onChange, fallback, reset, pick }: { label: string; value: string; onChange: (value: string) => void; fallback: string; reset: string; pick: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-[5px]">
+      <span className={labelClass}>{label}</span>
+      <div className="flex items-center gap-2">
+        <input type="color" aria-label={`${label}: ${pick}`} value={/^#[0-9a-f]{6}$/i.test(value) ? value : fallback} onChange={(e) => onChange(e.target.value)} className="h-[34px] w-11 shrink-0 cursor-pointer rounded-md border border-black/14 bg-white p-0.5" />
+        <input aria-label={label} placeholder={fallback} maxLength={7} spellCheck={false} value={value} onChange={(e) => onChange(e.target.value.trim())} className={`${input} min-w-0 font-mono uppercase`} />
+      </div>
+      {value && (
+        <button type="button" onClick={() => onChange("")} className="mt-1 cursor-pointer text-[11px] font-semibold text-[#6a6a82] underline">
+          {reset}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Pills({ label, name, value, onChange, options, wide }: { wide?: boolean; label: string; name: string; value: string; onChange: (value: string) => void; options: string[][] }) {
   return (
     <div role="radiogroup" aria-label={label} className={`flex min-w-0 flex-col gap-[5px] ${wide ? "@max-[430px]:col-span-2" : ""}`}>
