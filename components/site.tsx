@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   // Makes the share images (opengraph-image.jpg, a screenshot of the top of each page) full addresses.
   metadataBase: new URL("https://topmedia.wtf"),
   title: "TopMedia",
-  description: "TopMedia",
+  description: "Branded hotel offers for travel agencies, ready for WhatsApp and Instagram in under 5 seconds.",
   twitter: { card: "summary_large_image" },
 };
 
